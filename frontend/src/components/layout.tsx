@@ -3,7 +3,6 @@ import { useAuth } from '../auth/AuthProvider';
 import { ThemeToggle } from '../theme/ThemeProvider';
 import { Button } from './ui';
 import { BrandMark } from './BrandMark';
-import { ThemeToggle } from '../theme/ThemeProvider';
 export function Logo(){return <button className="logo" onClick={()=>navigate('/')} title="Ir al inicio"><BrandMark /><span className="logo-divider" aria-hidden="true"/><span className="logo-copy"><span className="logo-wordmark">Mueblería <i>Iván</i></span><span className="logo-tagline">DISEÑO A TU MEDIDA</span></span></button>}
 export const navigate=(to:string)=>{window.history.pushState({},'',to);window.dispatchEvent(new PopStateEvent('popstate'))};
 export const navigateBack=()=>{if(window.history.length>1&&document.referrer.startsWith(window.location.origin))window.history.back();else navigate('/admin')};
