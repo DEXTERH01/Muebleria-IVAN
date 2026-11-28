@@ -585,6 +585,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/orders-by-category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contar pedidos activos por categoría de producto */
+        get: operations["analytics_orders_by_category_api_v1_analytics_orders_by_category_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/income-forecast": {
         parameters: {
             query?: never;
@@ -1400,6 +1417,18 @@ export interface components {
         /** OptimizationRunResponse */
         OptimizationRunResponse: {
             data: components["schemas"]["OptimizationRunData"];
+        };
+        /** OrderCategoryCount */
+        OrderCategoryCount: {
+            /** Category */
+            category: string;
+            /** Ordercount */
+            orderCount: number;
+        };
+        /** OrderCategoryResponse */
+        OrderCategoryResponse: {
+            /** Data */
+            data: components["schemas"]["OrderCategoryCount"][];
         };
         /** OrderDetailOut */
         OrderDetailOut: {
@@ -3618,6 +3647,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analytics_orders_by_category_api_v1_analytics_orders_by_category_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCategoryResponse"];
                 };
             };
         };

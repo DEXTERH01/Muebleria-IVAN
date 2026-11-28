@@ -274,6 +274,15 @@ sintéticos de evaluación, no una importación de una cartera real.
 - La tarjeta expone objetivos y métricas registradas de producción, riesgo y segmentación. El contrato de inferencia requiere 13 variables; algunas no están en los datos de pedido actuales, por lo que no se generan predicciones con campos inventados.
 - Verificación: 63 pruebas frontend aprobadas, prueba focalizada de AnalyticsPage aprobada y build de producción aprobado.
 
+### Categorías y explicaciones de algoritmos · Dexter · 2026-11-28
+
+- El recuadro principal explica en lenguaje de negocio qué analiza el sistema. Su enlace
+  abre la sección explicativa de tendencia lineal, A*, Hill Climbing y modelos ML, en la
+  misma pantalla de Análisis IA.
+- Los pedidos por categoría se consultan desde las líneas del pedido y la categoría del
+  producto; cuenta cada pedido una vez por categoría e ignora pedidos cancelados.
+- Verificación: 2 pruebas backend, prueba focalizada de AnalyticsPage y build aprobados.
+
 ## Bloqueos
 
 | Fecha | Bloqueo | Impacto | Próxima acción | Responsable | Estado |

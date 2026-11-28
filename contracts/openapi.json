@@ -2169,6 +2169,32 @@
         }
       }
     },
+    "/api/v1/analytics/orders-by-category": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Contar pedidos activos por categoría de producto",
+        "operationId": "analytics_orders_by_category_api_v1_analytics_orders_by_category_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCategoryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/analytics/income-forecast": {
       "get": {
         "tags": [
@@ -4211,6 +4237,40 @@
           "data"
         ],
         "title": "OptimizationRunResponse"
+      },
+      "OrderCategoryCount": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "orderCount": {
+            "type": "integer",
+            "title": "Ordercount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "orderCount"
+        ],
+        "title": "OrderCategoryCount"
+      },
+      "OrderCategoryResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OrderCategoryCount"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "OrderCategoryResponse"
       },
       "OrderDetailOut": {
         "properties": {

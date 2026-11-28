@@ -11,7 +11,10 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
 from app.core.security import require_roles
+from app.models.catalog import Product
 from app.models.expense import Expense
+from app.models.order import Order
+from app.models.order_item import OrderItem
 from app.models.payment import Payment
 from app.schemas.analytics import (
     ExpenseCategoryTotal,
@@ -19,6 +22,8 @@ from app.schemas.analytics import (
     IncomeMethodTotal,
     IncomeSummaryData,
     IncomeSummaryResponse,
+    OrderCategoryCount,
+    OrderCategoryResponse,
 )
 from app.schemas.forecast import IncomeForecastResponse
 from app.services.income_forecast import FORECAST_LOCK, compare_forecasts, weekly_history
@@ -132,6 +137,40 @@ def income_summary(
         daily=daily_points,
         data_label=label,
     ))
+
+
+def orders_by_category_query():
+    return (
+        select(Product.category, func.count(func.distinct(Order.id)))
+        .select_from(Product)
+        .outerjoin(OrderItem, OrderItem.product_id == Product.id)
+        .outerjoin(
+            Order,
+            (Order.id == OrderItem.order_id) & (Order.status != "cancelled"),
+        )
+        .group_by(Product.category)
+        .order_by(Product.category)
+    )
+
+
+def order_category_summary(session: Session) -> OrderCategoryResponse:
+    rows = session.execute(orders_by_category_query()).all()
+    return OrderCategoryResponse(data=[
+        OrderCategoryCount(category=category, order_count=int(count or 0))
+        for category, count in rows
+    ])
+
+
+@router.get(
+    "/analytics/orders-by-category",
+    response_model=OrderCategoryResponse,
+    summary="Contar pedidos activos por categoría de producto",
+)
+def analytics_orders_by_category(
+    _user=Depends(require_roles("operator", "admin")),
+    session: Session = Depends(get_session),
+) -> OrderCategoryResponse:
+    return order_category_summary(session)
 
 
 def income_history_query():

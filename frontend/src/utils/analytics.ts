@@ -5,7 +5,6 @@ export interface ForecastPoint {
   value: number;
   projected?: boolean;
 }
-
 function linearProjection(values: number[], futurePeriods: number) {
   const n = values.length;
   if (n < 2) return Array.from({ length: futurePeriods }, () => values[0] ?? 0);
@@ -73,13 +72,4 @@ export function getOrderRisk(order: Order) {
           ? 'Pocos días para la fecha de entrega'
           : 'Avance acorde al plazo registrado',
   };
-}
-
-export function categoryDemand(orders: Order[]) {
-  const categories = ['Closets', 'Cocinas', 'Escritorios', 'Muebles TV'];
-  return categories.map((label) => {
-    const needle = label === 'Closets' ? 'closet' : label === 'Cocinas' ? 'cocina' : label === 'Escritorios' ? 'escritorio' : 'tv';
-    const current = orders.filter((order) => order.productType.toLowerCase().includes(needle)).length;
-    return { label, current };
-  });
 }

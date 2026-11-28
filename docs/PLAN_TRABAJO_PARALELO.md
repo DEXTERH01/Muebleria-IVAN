@@ -217,6 +217,19 @@ no modifican pagos. En el historial de la captura, Prophet es la proyección ini
 promedio móvil continúa identificado como ganador global por MAE. Prueba focalizada de
 interfaz (4) y build de producción aprobados.
 
+### Tarea completada · resumen de algoritmos y conteo por categoría · Dexter · 2026-11-28
+
+El panel de Análisis IA reemplaza el detalle técnico del recuadro oscuro por objetivos
+en lenguaje de negocio y lleva al análisis explicativo en la misma pantalla. Los
+conteos por categoría se calculan desde pedidos y categorías de catálogo en FastAPI;
+OpenAPI y tipos se regeneraron. No se tocó la optimización de rutas ni otros cambios
+locales del panel de clientes.
+
+Resultado: la tarjeta resume objetivos en lenguaje de negocio y el enlace ancla a una
+sección con descripciones de tendencia lineal, A*, Hill Climbing y modelos ML. El conteo
+agrupa pedidos distintos desde `order_items` y la categoría de `products`, excluyendo
+cancelaciones. Pasaron 2 pruebas backend, la prueba focalizada de Análisis IA y el build.
+
 El alcance y las fases están definidos en `docs/ROADMAP_INGRESOS_IA_Y_DATOS.md`.
 Antes de implementar, abrir una tarea/PR concreta y marcar la propiedad temporal
 del módulo afectado en este plan: Dexter lidera analítica, backend ML y despliegue;

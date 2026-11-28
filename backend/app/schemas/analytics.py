@@ -43,3 +43,12 @@ class IncomeSummaryData(ApiModel):
 
 class IncomeSummaryResponse(ApiModel):
     data: IncomeSummaryData
+
+
+class OrderCategoryCount(ApiModel):
+    category: str
+    order_count: int
+
+
+class OrderCategoryResponse(ApiModel):
+    data: list[OrderCategoryCount]

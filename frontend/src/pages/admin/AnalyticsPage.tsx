@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AdminLayout, navigate } from '../../components/layout';
 import { Button, Pagination, StatusBadge } from '../../components/ui';
+import { getOrderCategoryCounts, type OrderCategoryCount } from '../../api/modules/analytics';
 import { listMlModels, type MlModel } from '../../api/modules/ml';
 import { usePagination } from '../../hooks/usePagination';
 import type { Order } from '../../types';
-import { categoryDemand, getDemandForecast, getOrderRisk } from '../../utils/analytics';
+import { getDemandForecast, getOrderRisk } from '../../utils/analytics';
 import { date, money } from '../../utils/format';
+import './analytics.css';
 
 export function AnalyticsPage({ orders }: { orders: Order[] }) {
   const [period, setPeriod] = useState<30 | 60 | 90>(60);
@@ -13,14 +15,20 @@ export function AnalyticsPage({ orders }: { orders: Order[] }) {
   const [models, setModels] = useState<MlModel[]>([]);
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [modelsError, setModelsError] = useState(false);
+  const [categoryCounts, setCategoryCounts] = useState<OrderCategoryCount[]>([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  const [categoriesError, setCategoriesError] = useState(false);
   useEffect(() => {
     let mounted = true;
     listMlModels().then((data) => { if (mounted) { setModels(data); setModelsLoaded(true); } })
       .catch(() => { if (mounted) { setModelsError(true); setModelsLoaded(true); } });
+    getOrderCategoryCounts().then((data) => { if (mounted) setCategoryCounts(data); })
+      .catch(() => { if (mounted) setCategoriesError(true); })
+      .finally(() => { if (mounted) setCategoriesLoaded(true); });
     return () => { mounted = false; };
   }, []);
   const forecast = useMemo(() => analyzed ? getDemandForecast(period, orders) : [], [analyzed, orders, period]);
-  const demand = useMemo(() => categoryDemand(orders), [orders]);
+  const maxCategoryOrders = Math.max(0, ...categoryCounts.map((item) => item.orderCount));
   const risks = useMemo(() => orders
     .filter((order) => order.status !== 'instalado')
     .map((order) => ({ order, risk: getOrderRisk(order) }))
@@ -42,9 +50,20 @@ export function AnalyticsPage({ orders }: { orders: Order[] }) {
     kmeans: 'K-Means', dbscan: 'DBSCAN', rule_fallback: 'Reglas de respaldo',
   };
   const modelObjectives: Record<string, string> = {
-    production_days: 'Estima días de producción por pedido.',
-    delay_risk: 'Clasifica la probabilidad de retraso por pedido.',
-    customer_segments: 'Agrupa clientes por características; no asigna riesgo individual.',
+    production_days: 'Da una referencia de cuántos días podría tomar fabricar un pedido.',
+    delay_risk: 'Busca señales que suelen aparecer en pedidos con demora.',
+    customer_segments: 'Agrupa clientes con características de compra parecidas.',
+  };
+  const algorithmDescriptions: Record<string, string> = {
+    linear_regression: 'Detecta tendencias en los registros anteriores y las prolonga.',
+    decision_tree: 'Aplica reglas aprendidas de ejemplos para estimar un resultado.',
+    random_forest: 'Combina varios árboles de decisión para producir una estimación.',
+    logistic_regression: 'Calcula la probabilidad de pertenecer a una clase, como retraso.',
+    knn: 'Compara el caso con pedidos parecidos y usa sus resultados como referencia.',
+    svm: 'Aprende a separar grupos de casos a partir de sus características.',
+    kmeans: 'Forma grupos de clientes con patrones de compra similares.',
+    dbscan: 'Agrupa registros cercanos y deja aparte los casos aislados.',
+    rule_fallback: 'Usa reglas conocidas cuando no hay un modelo disponible.',
   };
   const metricSummary = (model: MlModel) => {
     const metric = (group: unknown, keys: ReadonlyArray<readonly [string, string]>) => {
@@ -96,24 +115,29 @@ export function AnalyticsPage({ orders }: { orders: Order[] }) {
       </article>
 
       <article className="admin-card insight-card">
-        <div className="ai-insight-label">MODELOS DE MACHINE LEARNING</div>
-        <h2>Registro de modelos</h2>
-        <p>Objetivo, algoritmo y métricas de evaluación guardados por el backend. El entrenamiento actual usa datos de prueba.</p>
-        {modelsError ? <p role="status">No se pudo cargar el registro de modelos.</p> : models.length ? <ul>
-          {models.map((model) => <li key={model.id}><span>{model.status === 'active' ? 'Activo' : model.status}</span><div><b>{modelNames[model.problem] ?? model.problem}</b><small>{modelObjectives[model.problem] ?? 'Objetivo no documentado.'}</small><small>{algorithmNames[model.algorithm] ?? model.algorithm} v{model.version}</small>{metricSummary(model).map((metric) => <small key={metric}>{metric}</small>)}<small>{String(model.metrics.dataLabel ?? 'Datos de prueba')}</small></div></li>)}
-        </ul> : <p>{modelsLoaded ? 'No hay modelos registrados en el backend.' : 'Cargando modelos…'}</p>}
-        <p>Esta pantalla no genera predicciones por pedido. Para habilitarlas, primero hay que disponer de todas las variables requeridas por el modelo en los datos operativos.</p>
-        <Button variant="secondary" onClick={() => navigate('/admin/optimizaciones')}>Ver algoritmos de optimización →</Button>
+        <div className="ai-insight-label">APOYO PARA PLANIFICAR</div>
+        <h2>Qué puede analizar el sistema</h2>
+        <p>Resume patrones para ayudar a planificar el taller y conocer mejor los pedidos.</p>
+        {modelsError ? <p role="status">No se pudieron cargar las descripciones.</p> : models.length ? <ul className="insight-model-list">
+          {models.map((model) => <li key={model.id}><div>
+            <b>{modelNames[model.problem] ?? model.problem}</b>
+            <small>{modelObjectives[model.problem] ?? 'Ayuda a resumir patrones de los registros.'}</small>
+          </div></li>)}
+        </ul> : <p>{modelsLoaded ? 'Aún no hay análisis disponibles.' : 'Cargando análisis…'}</p>}
+        <p>Son referencias basadas en datos de prueba; las decisiones siguen en manos del equipo.</p>
+        <a className="btn btn-secondary" href="#algorithm-analysis">Ver análisis de algoritmos →</a>
       </article>
     </section>
 
     <section className="analytics-grid lower">
       <article className="admin-card demand-card">
         <div className="card-title"><div><h2>Pedidos por categoría</h2><p>Conteo registrado; sin estimaciones por multiplicadores fijos.</p></div></div>
-        <div className="demand-list">{demand.map((item) => <div key={item.label}>
-          <div><b>{item.label}</b><span>{item.current} pedidos</span></div>
-          <div className="demand-track"><i style={{ width: `${Math.min(100, item.current * 18)}%` }}/></div>
-        </div>)}</div>
+        {categoriesError ? <p role="status">No se pudieron cargar los pedidos por categoría.</p>
+          : !categoriesLoaded ? <p role="status">Cargando categorías…</p>
+            : categoryCounts.length ? <div className="demand-list">{categoryCounts.map((item) => <div key={item.category}>
+              <div><b>{item.category}</b><span>{item.orderCount} {item.orderCount === 1 ? 'pedido' : 'pedidos'}</span></div>
+              <div className="demand-track"><i style={{ width: `${maxCategoryOrders ? item.orderCount / maxCategoryOrders * 100 : 0}%` }}/></div>
+            </div>)}</div> : <p>No hay categorías de productos registradas.</p>}
       </article>
 
       <article className="admin-card risk-card">
@@ -125,6 +149,36 @@ export function AnalyticsPage({ orders }: { orders: Order[] }) {
         </button>)}</div>
         <Pagination page={page} totalPages={totalPages} totalItems={risks.length} onPageChange={setPage} label="pedidos con riesgo" />
       </article>
+    </section>
+
+    <section className="admin-card algorithm-analysis" id="algorithm-analysis" tabIndex={-1}>
+      <div className="card-title"><div><h2>Análisis de algoritmos</h2>
+        <p>Qué hace cada método y qué límites tiene en esta demostración.</p></div></div>
+      <div className="algorithm-analysis-grid">
+        <article><small>DEMANDA</small><h3>Tendencia lineal</h3>
+          <p>Usa el número de pedidos de meses anteriores para estimar una tendencia de demanda.</p>
+          <span>No predice ingresos ni sustituye los pedidos reales.</span></article>
+        <article><small>RUTAS DE ENTREGA</small><h3>A*</h3>
+          <p>Compara trayectos en el mapa de puntos disponible y sugiere una ruta de menor distancia.</p>
+          <span>No usa GPS ni información de tráfico en vivo.</span></article>
+        <article><small>ORDEN DE PRODUCCIÓN</small><h3>Hill Climbing</h3>
+          <p>Prueba cambios en el orden de trabajo y conserva secuencias con mejor puntaje.</p>
+          <span>La secuencia sugerida se revisa antes de aplicarla.</span></article>
+      </div>
+      <h3 className="algorithm-model-heading">Modelos de Machine Learning registrados</h3>
+      {modelsError ? <p role="status">No se pudieron cargar los resultados de evaluación.</p>
+        : !modelsLoaded ? <p role="status">Cargando resultados de evaluación…</p>
+          : models.length ? <div className="algorithm-analysis-grid">{models.map((model) => <article key={model.id}>
+            <small>{modelNames[model.problem] ?? model.problem}</small>
+            <h3>{algorithmNames[model.algorithm] ?? model.algorithm}</h3>
+            <p>{algorithmDescriptions[model.algorithm] ?? 'Analiza los registros disponibles para apoyar una decisión.'}</p>
+            <span>{modelObjectives[model.problem] ?? 'Ayuda a resumir patrones de los registros.'}</span>
+            <div className="algorithm-metrics"><b>Evaluación</b>
+              {metricSummary(model).map((metric) => <span key={metric}>{metric}</span>)}
+              <span>{String(model.metrics.dataLabel ?? 'Datos de prueba')}</span>
+            </div>
+          </article>)}</div> : <p>Aún no hay modelos registrados.</p>}
+      <p className="algorithm-analysis-note">Los resultados ML se calcularon con datos de prueba y no generan cambios automáticos. La lista de riesgo de arriba usa un puntaje heurístico.</p>
     </section>
   </AdminLayout>;
 }
