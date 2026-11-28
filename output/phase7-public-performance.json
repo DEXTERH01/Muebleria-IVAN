@@ -1,0 +1,98 @@
+{
+  "measuredAt": "2026-11-28T13:45:50.226Z",
+  "baseUrl": "https://muebleria-ivan.onrender.com",
+  "method": "nearest rank over successful full-body responses; sequential then concurrent; first request separate",
+  "notes": "Public read operations only. Includes client, network, API and database; no quotes or payments are created.",
+  "operations": {
+    "catalog": {
+      "method": "GET",
+      "path": "/api/v1/products?page=1&pageSize=100",
+      "firstRequestMs": 774.348,
+      "firstRequestStatus": 200,
+      "sequential": {
+        "samples": 50,
+        "concurrency": 1,
+        "errors": 0,
+        "statuses": {
+          "200": 50
+        },
+        "p50Ms": 746.604,
+        "p95Ms": 848.623,
+        "elapsedMs": 37766.201,
+        "requestsPerSecond": 1.324
+      },
+      "concurrent": {
+        "samples": 50,
+        "concurrency": 3,
+        "errors": 0,
+        "statuses": {
+          "200": 50
+        },
+        "p50Ms": 662.441,
+        "p95Ms": 1479.572,
+        "elapsedMs": 12301.765,
+        "requestsPerSecond": 4.064
+      }
+    },
+    "product": {
+      "method": "GET",
+      "path": "/api/v1/products/centro-tv-flotante",
+      "firstRequestMs": 537.508,
+      "firstRequestStatus": 200,
+      "sequential": {
+        "samples": 50,
+        "concurrency": 1,
+        "errors": 0,
+        "statuses": {
+          "200": 50
+        },
+        "p50Ms": 571.579,
+        "p95Ms": 633.585,
+        "elapsedMs": 28795.722,
+        "requestsPerSecond": 1.736
+      },
+      "concurrent": {
+        "samples": 50,
+        "concurrency": 3,
+        "errors": 0,
+        "statuses": {
+          "200": 50
+        },
+        "p50Ms": 576.716,
+        "p95Ms": 616.697,
+        "elapsedMs": 9779.786,
+        "requestsPerSecond": 5.113
+      }
+    },
+    "estimate": {
+      "method": "POST",
+      "path": "/api/v1/quotes/estimate",
+      "firstRequestMs": 557.902,
+      "firstRequestStatus": 200,
+      "sequential": {
+        "samples": 50,
+        "concurrency": 1,
+        "errors": 0,
+        "statuses": {
+          "200": 50
+        },
+        "p50Ms": 563.706,
+        "p95Ms": 1091.019,
+        "elapsedMs": 31910.455,
+        "requestsPerSecond": 1.567
+      },
+      "concurrent": {
+        "samples": 50,
+        "concurrency": 3,
+        "errors": 0,
+        "statuses": {
+          "200": 50
+        },
+        "p50Ms": 542.766,
+        "p95Ms": 612.404,
+        "elapsedMs": 9225.421,
+        "requestsPerSecond": 5.42
+      }
+    }
+  }
+}

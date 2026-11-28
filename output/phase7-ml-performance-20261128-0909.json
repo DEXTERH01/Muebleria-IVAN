@@ -1,0 +1,38 @@
+{
+  "measuredAt": "2026-11-28T14:09:03.420403+00:00",
+  "environment": "local Supabase + FastAPI TestClient",
+  "method": "nearest rank; first request separate; 30 sequential warm samples and 30 with 3 workers",
+  "dataLabel": "Datos de prueba",
+  "endpoints": {
+    "production-days": {
+      "samples": 30,
+      "httpErrors": 0,
+      "firstRequestMs": 160.466,
+      "p50Ms": 100.074,
+      "p95Ms": 131.995,
+      "concurrent": {
+        "workers": 3,
+        "samples": 30,
+        "httpErrors": 0,
+        "p50Ms": 160.113,
+        "p95Ms": 675.119,
+        "elapsedMs": 2736.92
+      }
+    },
+    "delay-risk": {
+      "samples": 30,
+      "httpErrors": 0,
+      "firstRequestMs": 86.732,
+      "p50Ms": 115.577,
+      "p95Ms": 175.324,
+      "concurrent": {
+        "workers": 3,
+        "samples": 30,
+        "httpErrors": 0,
+        "p50Ms": 208.269,
+        "p95Ms": 590.043,
+        "elapsedMs": 2565.108
+      }
+    }
+  }
+}
