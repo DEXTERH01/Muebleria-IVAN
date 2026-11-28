@@ -3,6 +3,7 @@ import { listOrders, listPayments, type ApiPayment } from '../../api/modules/ord
 import { AdminLayout } from '../../components/layout';
 import { moneyMinor } from '../../utils/format';
 import './income.css';
+import { IncomeForecast } from './IncomeForecast';
 
 const methods = [
   { id: 'bank_transfer', label: 'Transferencia', color: '#397D72' },
@@ -43,7 +44,7 @@ export function IncomePage() {
     return () => { active = false; };
   }, [reload]);
   const start = periodStart(date, period);
-  const filtered = payments.filter(payment => payment.status === 'recorded' && payment.paymentDate >= start && payment.paymentDate <= date);
+  const filtered = payments.filter(payment => payment.status === 'recorded' && !payment.reversesPaymentId && payment.paymentDate >= start && payment.paymentDate <= date);
   const total = filtered.reduce((sum, payment) => sum + payment.amountMinor, 0);
   let accumulated = 0;
   const distribution = methods.map(method => {
@@ -65,6 +66,7 @@ export function IncomePage() {
         <section className="admin-card"><h2>Evolución de cobros</h2><p>Importes recibidos por día del periodo</p>{days.length ? <div className="income-trend">{days.map(([day, amount]) => <div key={day}><span>{day.slice(5)}</span><div><i style={{width: `${amount / max * 100}%`}}/></div><b>{moneyMinor(amount)}</b></div>)}</div> : <p className="income-empty">Sin pagos registrados en este periodo.</p>}</section></div>
         <p className="income-note">Los importes incluyen los datos de prueba que existan en el sistema. La utilidad neta requiere registrar costos y gastos; aún no está disponible.</p>
       </>}
+      <IncomeForecast />
     </div>
   </AdminLayout>;
 }

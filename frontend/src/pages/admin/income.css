@@ -32,5 +32,23 @@
 .income-trend b { min-width: 85px; text-align: right; }
 .income-page .income-note { margin: 20px 0; }
 .income-page .income-empty { margin: 36px 0; }
+.income-forecast { margin-top: 24px; }
+.forecast-button { background: var(--brown); color: var(--cream); padding: 12px 18px; border: 0; border-radius: 10px; cursor: pointer; flex-shrink: 0; }
+.forecast-button:disabled { opacity: .6; cursor: wait; }
+.income-forecast .forecast-label { margin-bottom: 8px; font-weight: 600; }
+.forecast-summary { display: flex; flex-wrap: wrap; gap: 24px 60px; padding: 24px 0; margin: 16px 0; border-block: 1px solid var(--line); }
+.forecast-summary > div { display: grid; gap: 8px; }
+.forecast-summary small { font-size: 10px; letter-spacing: 1px; color: var(--muted); }
+.forecast-summary strong { font-size: 30px; font-variant-numeric: tabular-nums; }
+.forecast-summary span { font-size: 12px; color: var(--muted); }
+.income-forecast h3 { font-size: 15px; margin-bottom: 8px; }
+.forecast-trend { max-height: none; }
+.forecast-trend span { width: 65px; flex-shrink: 0; }
+.forecast-trend i.projected { background: #A45C40; }
+.forecast-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 20px; }
+.forecast-table th, .forecast-table td { padding: 13px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.forecast-table th:last-child, .forecast-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.forecast-table .selected { background: var(--cream-dark); font-weight: 600; }
+@media(max-width:600px) { .income-forecast .income-toolbar { flex-direction: column; } }
 @media(max-width:1000px) { .income-grid { grid-template-columns: 1fr; } }
 @media(max-width:600px) { .income-kpis { grid-template-columns: 1fr; } .income-toolbar { align-items: flex-start; } .income-filters label { flex-wrap: wrap; } }
