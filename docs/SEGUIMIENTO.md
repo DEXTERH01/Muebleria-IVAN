@@ -189,6 +189,18 @@ Criterio de salida: una persona externa puede verificar el prototipo y repetir e
 
 Criterio de salida: la migración y pruebas pgTAP pasan en Supabase local; el resumen corresponde con PostgreSQL en todos los periodos.
 
+## Ruta ingresos, IA y datos · F3
+
+- [x] Crear escenario operativo sintético, reproducible y auditable de exactamente 90 días.
+  Evidencia: `backend/scripts/bootstrap_operational_scenario.py`; incluye cotizaciones, pedidos,
+  producción, entregas, pagos/reversiones y gastos/reversiones, con contactos `.test`, reglas
+  50/50, PEN en céntimos y origen **Datos de prueba**.
+- [x] Proteger la carga con previsualización predeterminada, validación previa, escritura
+  idempotente y destino `local`/`isolated` confirmado. No se modificó la base remota.
+
+Criterio de salida: el escenario puede revisarse antes de escribir y solo puede aplicarse de
+forma explícita a un entorno local o aislado con las migraciones vigentes.
+
 ## Registro de decisiones
 
 | ID | Fecha | Decisión | Motivo | Impacto | Responsable |

@@ -81,12 +81,17 @@ No mostrar cifras ficticias manuales ni prometer que los métodos candidatos est
 ### F3 · Dataset operativo de tres meses
 
 - [x] Inventariar el generador existente: `backend/scripts/bootstrap_demo_history.py` produce una historia determinista de enero a noviembre (48 clientes y 120 cotizaciones), sincroniza mediante `MUEBLERIA_DATABASE_URL` y no carga gastos.
-- [ ] Adaptarlo a un perfil separado de exactamente 90 días, incluyendo gastos y origen sintético; agregar previsualización de conteos antes de escribir y exigir destino local/aislado explícito. No ejecutar el script existente: hoy podría escribir en una base remota configurada.
+- [x] Crear un perfil separado de exactamente 90 días, incluyendo gastos y origen sintético; `backend/scripts/bootstrap_operational_scenario.py` previsualiza y valida antes de escribir, y exige destino local/aislado explícito. El script histórico existente no se ejecutó ni se modificó para escribir en remoto.
 - El escenario debe incluir clientes ficticios, cotizaciones con estados variados, conversiones, pedidos, artículos, etapas/eventos de producción, anticipos y saldos, pagos por fecha/método, algunas reversiones y gastos categorizados.
 - Cubrir temporadas y días sin operación, tiempos de taller, entregas, cotizaciones vencidas/rechazadas y cuentas por cobrar; usar soles/céntimos, medidas en milímetros, reglas 50/50 y referencias cruzadas válidas.
 - Mantener nombres/contactos/direcciones sintéticos reservados (`.test`), sin vouchers reales, sin credenciales utilizables y sin datos personales. No mezclar el CSV académico de ML con los registros transaccionales.
 - Separar los perfiles de ejecución: seed pequeño para pruebas automatizadas; escenario de tres meses para entorno de evaluación; producción futura vacía. Cada registro sintético llevará un indicador/origen auditable y la interfaz lo etiquetará **Datos de prueba**.
 - Validar conteos, balances, integridad relacional, repetibilidad, cronología, privacidad y que cobros menos reversiones cuadren con Ingresos. La carga debe ser idempotente y dirigida solo a entorno aislado.
+
+Evidencia F3: semilla y UUID deterministas, ventana 2026-08-31 a 2026-11-28, correos
+reservados `.test`, auditoría de origen por entidad, importes PEN en céntimos, medidas en
+milímetros, anticipos 50/50, reversiones enlazadas y guardas CLI para `local`/`isolated`.
+El modo normal es previsualización; no se aplicó el escenario a ninguna base remota.
 
 ### F4 · Sustitución controlada del entorno “demo”
 
@@ -126,5 +131,3 @@ No mostrar cifras ficticias manuales ni prometer que los métodos candidatos est
 3. Demanda y pronóstico de cobros se entienden como análisis diferentes y se lanzan desde la pantalla apropiada.
 4. El escenario de tres meses es reproducible, relacional, auditable, claramente sintético y utilizable sin credenciales reales.
 5. La nueva instancia está validada y el respaldo anterior es restaurable antes de retirar el entorno demo.
-
-\n
