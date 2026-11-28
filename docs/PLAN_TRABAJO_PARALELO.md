@@ -178,3 +178,13 @@ Un cambio no comunicado en OpenAPI no forma parte del contrato.
 - OpenAPI actualizado cuando corresponde.
 - Seguimiento y documentación actualizados.
 - Revisión de la otra persona en cambios de seguridad, base de datos o dinero.
+
+## Siguiente ruta coordinada: ingresos, IA y datos
+
+El alcance y las fases están definidos en `docs/ROADMAP_INGRESOS_IA_Y_DATOS.md`.
+Antes de implementar, abrir una tarea/PR concreta y marcar la propiedad temporal
+del módulo afectado en este plan: Dexter lidera analítica, backend ML y despliegue;
+Cristian lidera UI y migraciones de datos. El pronóstico de cobros ya existe y se
+mantiene en Ingresos; no duplicarlo en Análisis IA. La creación de gastos requiere
+contrato, permisos y migración revisada. La sustitución del proyecto remoto demo
+queda fuera de cualquier tarea hasta tener destino y respaldo restaurable.

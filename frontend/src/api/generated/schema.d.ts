@@ -374,6 +374,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar gastos */
+        get: operations["list_expenses_api_v1_expenses_get"];
+        put?: never;
+        /** Registrar gasto pagado */
+        post: operations["create_expense_api_v1_expenses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{expense_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revertir gasto */
+        post: operations["void_expense_api_v1_expenses__expense_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/media/signature": {
         parameters: {
             query?: never;
@@ -510,6 +545,23 @@ export interface paths {
         put?: never;
         /** Estimar riesgo de retraso */
         post: operations["delay_risk_api_v1_ml_delay_risk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/income-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar ingresos y gastos por periodo */
+        get: operations["income_summary_api_v1_analytics_income_summary_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -809,6 +861,99 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** ExpenseCategoryTotal */
+        ExpenseCategoryTotal: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "materials" | "labor" | "rent_services" | "delivery" | "maintenance" | "other";
+            /** Amountminor */
+            amountMinor: number;
+            /** Count */
+            count: number;
+        };
+        /** ExpenseCreate */
+        ExpenseCreate: {
+            /** Amountminor */
+            amountMinor: number;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "materials" | "labor" | "rent_services" | "delivery" | "maintenance" | "other";
+            /** Description */
+            description: string;
+            /**
+             * Paymentdate
+             * Format: date
+             */
+            paymentDate: string;
+            /** Method */
+            method?: ("cash" | "bank_transfer" | "card" | "other") | null;
+            /** Reference */
+            reference?: string | null;
+        };
+        /** ExpenseListResponse */
+        ExpenseListResponse: {
+            /** Data */
+            data: components["schemas"]["ExpenseOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+        };
+        /** ExpenseOut */
+        ExpenseOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "materials" | "labor" | "rent_services" | "delivery" | "maintenance" | "other";
+            /** Description */
+            description: string;
+            /** Amountminor */
+            amountMinor: number;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "PEN";
+            /**
+             * Paymentdate
+             * Format: date
+             */
+            paymentDate: string;
+            /** Method */
+            method: ("cash" | "bank_transfer" | "card" | "other") | null;
+            /** Reference */
+            reference: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "recorded" | "voided";
+            /** Reversesexpenseid */
+            reversesExpenseId: string | null;
+            /** Createdat */
+            createdAt?: string | null;
+        };
+        /** ExpenseResponse */
+        ExpenseResponse: {
+            data: components["schemas"]["ExpenseOut"];
+        };
+        /** ExpenseVoidRequest */
+        ExpenseVoidRequest: {
+            /** Reason */
+            reason: string;
+        };
         /** ForecastPoint */
         ForecastPoint: {
             /**
@@ -850,6 +995,20 @@ export interface components {
              */
             environment: "local" | "test" | "preview" | "demo" | "production";
         };
+        /** IncomeDailyPoint */
+        IncomeDailyPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Collectedminor */
+            collectedMinor: number;
+            /** Expensesminor */
+            expensesMinor: number;
+            /** Netcashminor */
+            netCashMinor: number;
+        };
         /** IncomeForecastData */
         IncomeForecastData: {
             /** Status */
@@ -886,6 +1045,53 @@ export interface components {
         /** IncomeForecastResponse */
         IncomeForecastResponse: {
             data: components["schemas"]["IncomeForecastData"];
+        };
+        /** IncomeMethodTotal */
+        IncomeMethodTotal: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "bank_transfer" | "card" | "other";
+            /** Amountminor */
+            amountMinor: number;
+            /** Count */
+            count: number;
+        };
+        /** IncomeSummaryData */
+        IncomeSummaryData: {
+            /**
+             * Startdate
+             * Format: date
+             */
+            startDate: string;
+            /**
+             * Enddate
+             * Format: date
+             */
+            endDate: string;
+            /** Collectedminor */
+            collectedMinor: number;
+            /** Expensesminor */
+            expensesMinor: number;
+            /** Netcashminor */
+            netCashMinor: number;
+            /** Paymentcount */
+            paymentCount: number;
+            /** Expensecount */
+            expenseCount: number;
+            /** Paymentsbymethod */
+            paymentsByMethod: components["schemas"]["IncomeMethodTotal"][];
+            /** Expensesbycategory */
+            expensesByCategory: components["schemas"]["ExpenseCategoryTotal"][];
+            /** Daily */
+            daily: components["schemas"]["IncomeDailyPoint"][];
+            /** Datalabel */
+            dataLabel: string;
+        };
+        /** IncomeSummaryResponse */
+        IncomeSummaryResponse: {
+            data: components["schemas"]["IncomeSummaryData"];
         };
         /** InferenceData */
         InferenceData: {
@@ -2902,6 +3108,119 @@ export interface operations {
             };
         };
     };
+    list_expenses_api_v1_expenses_get: {
+        parameters: {
+            query?: {
+                startDate?: string | null;
+                endDate?: string | null;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_expense_api_v1_expenses_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseCreate"];
+            };
+        };
+        responses: {
+            /** @description Gasto ya registrado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_expense_api_v1_expenses__expense_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseVoidRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_upload_signature_api_v1_media_signature_post: {
         parameters: {
             query?: never;
@@ -3138,6 +3457,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InferenceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    income_summary_api_v1_analytics_income_summary_get: {
+        parameters: {
+            query: {
+                startDate: string;
+                endDate: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSummaryResponse"];
                 };
             };
             /** @description Validation Error */

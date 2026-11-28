@@ -125,6 +125,10 @@ La vista Ingresos del dueño agrupa cobros registrados por día, semana y mes se
 fecha de pago, excluyendo anulados. Los datos de prueba se identifican como tales.
 La utilidad neta queda pendiente del registro de costos y gastos. La exclusividad
 de esta vista no elimina el acceso del operador a pagos individuales para cobrar.
+La ampliación a periodos anual/personalizado, gastos auditables, explicación de
+modelos y escenario transaccional sintético de tres meses está planificada en
+`docs/ROADMAP_INGRESOS_IA_Y_DATOS.md`; el pronóstico de cobros vive en Ingresos,
+mientras la demanda de pedidos y los modelos productivos viven en Análisis IA.
 
 Supabase Auth gestionará la identidad. El frontend enviará el JWT a FastAPI y el backend verificará identidad y rol antes de ejecutar operaciones protegidas.
 
@@ -168,6 +172,7 @@ Una persona puede ocupar varios roles, pero cada responsabilidad debe tener un r
 - Cotizaciones persistentes.
 - Pedidos y seguimiento de producción.
 - Clientes y pagos 50/50.
+- Libro administrativo de gastos pagados con reversión auditada y resultado neto de caja.
 - Imágenes de productos y vouchers mediante Cloudinary.
 - Dashboard con datos provenientes de PostgreSQL.
 - A* para optimización demostrativa de entregas.
@@ -361,6 +366,7 @@ Muebleria Ivan/
 |   |-- PLAN_MAESTRO.md
 |   |-- PLAN_TRABAJO_PARALELO.md
 |   |-- FRONTEND_ROADMAP.md
+|   |-- ROADMAP_INGRESOS_IA_Y_DATOS.md
 |   `-- SEGUIMIENTO.md
 |-- scripts/
 |-- .github/workflows/
@@ -425,6 +431,7 @@ Muebleria Ivan/
 | `production_jobs` | Planificación y tiempos de producción |
 | `deliveries` | Ventanas y secuencias de entrega optimizadas |
 | `payments` | Pagos, método, monto, voucher e idempotencia |
+| `expenses` | Gastos pagados, categorías, método y reversión idempotente |
 | `media_assets` | Identificador, tipo, acceso y propietario del recurso |
 | `customer_events` | Eventos autorizados para recomendaciones y análisis |
 | `model_versions` | Algoritmo, versión, métricas y fecha de activación |
@@ -489,6 +496,10 @@ Respuesta de error:
 | `PATCH` | `/api/v1/orders/{id}/status` | Operador o admin | Cambiar etapa |
 | `POST` | `/api/v1/orders/{id}/payments` | Operador o admin | Registrar pago |
 | `POST` | `/api/v1/payments/{id}/void` | Admin | Revertir pago |
+| `GET` | `/api/v1/expenses` | Admin | Listar gastos por fechas comerciales |
+| `POST` | `/api/v1/expenses` | Admin | Registrar gasto pagado con idempotencia |
+| `POST` | `/api/v1/expenses/{id}/void` | Admin | Revertir gasto con motivo auditado |
+| `GET` | `/api/v1/analytics/income-summary` | Admin | Agregar cobros y gastos por rango de fechas |
 | `POST` | `/api/v1/media/signature` | Autenticado | Firmar carga a Cloudinary |
 | `GET` | `/api/v1/analytics/overview` | Operador o admin | Indicadores reales |
 | `POST` | `/api/v1/optimizations/production` | Operador o admin | Ejecutar Hill Climbing |

@@ -1,9 +1,9 @@
 """Income forecasting and reserved endpoints for future analytics services."""
 
-from datetime import datetime
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy import Date, cast, func, select
 from sqlalchemy.orm import Session
@@ -11,11 +11,127 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
 from app.core.security import require_roles
+from app.models.expense import Expense
 from app.models.payment import Payment
+from app.schemas.analytics import (
+    ExpenseCategoryTotal,
+    IncomeDailyPoint,
+    IncomeMethodTotal,
+    IncomeSummaryData,
+    IncomeSummaryResponse,
+)
 from app.schemas.forecast import IncomeForecastResponse
 from app.services.income_forecast import FORECAST_LOCK, compare_forecasts, weekly_history
 
 router = APIRouter(tags=["analytics"])
+
+
+def _period_bounds(start_date: date, end_date: date) -> tuple[datetime, datetime]:
+    if end_date < start_date:
+        raise HTTPException(422, "La fecha final precede a la inicial.")
+    return (
+        datetime.combine(start_date, time.min, tzinfo=UTC),
+        datetime.combine(end_date + timedelta(days=1), time.min, tzinfo=UTC),
+    )
+
+
+@router.get(
+    "/analytics/income-summary",
+    response_model=IncomeSummaryResponse,
+    summary="Consultar ingresos y gastos por periodo",
+)
+def income_summary(
+    start_date: date = Query(alias="startDate"),
+    end_date: date = Query(alias="endDate"),
+    user=Depends(require_roles("admin")),
+    session: Session = Depends(get_session),
+    settings: Settings = Depends(get_settings),
+) -> IncomeSummaryResponse:
+    del user
+    start, stop = _period_bounds(start_date, end_date)
+    payment_day = cast(func.timezone("UTC", Payment.paid_at), Date)
+    expense_day = cast(func.timezone("UTC", Expense.paid_at), Date)
+    payment_filter = (
+        Payment.status == "recorded",
+        Payment.reverses_payment_id.is_(None),
+        Payment.currency == "PEN",
+        Payment.paid_at >= start,
+        Payment.paid_at < stop,
+    )
+    expense_filter = (
+        Expense.status == "recorded",
+        Expense.reverses_expense_id.is_(None),
+        Expense.currency == "PEN",
+        Expense.paid_at >= start,
+        Expense.paid_at < stop,
+    )
+
+    payment_rows = session.execute(
+        select(payment_day, Payment.method, func.sum(Payment.amount_minor), func.count())
+        .where(*payment_filter)
+        .group_by(payment_day, Payment.method)
+        .order_by(payment_day, Payment.method)
+    ).all()
+    expense_rows = session.execute(
+        select(expense_day, Expense.category, func.sum(Expense.amount_minor), func.count())
+        .where(*expense_filter)
+        .group_by(expense_day, Expense.category)
+        .order_by(expense_day, Expense.category)
+    ).all()
+
+    payment_methods: dict[str, list[int]] = {}
+    expense_categories: dict[str, list[int]] = {}
+    daily: dict[date, list[int]] = {}
+    for day, method, amount, count in payment_rows:
+        amount_value = int(amount or 0)
+        payment_methods.setdefault(method, [0, 0])
+        payment_methods[method][0] += amount_value
+        payment_methods[method][1] += int(count)
+        daily.setdefault(day, [0, 0])[0] += amount_value
+    for day, category, amount, count in expense_rows:
+        amount_value = int(amount or 0)
+        expense_categories.setdefault(category, [0, 0])
+        expense_categories[category][0] += amount_value
+        expense_categories[category][1] += int(count)
+        daily.setdefault(day, [0, 0])[1] += amount_value
+
+    collected = sum(value[0] for value in payment_methods.values())
+    expenses = sum(value[0] for value in expense_categories.values())
+    day_count = (end_date - start_date).days + 1
+    daily_points = [
+        IncomeDailyPoint(
+            date=start_date + timedelta(days=offset),
+            collected_minor=daily.get(start_date + timedelta(days=offset), [0, 0])[0],
+            expenses_minor=daily.get(start_date + timedelta(days=offset), [0, 0])[1],
+            net_cash_minor=(daily.get(start_date + timedelta(days=offset), [0, 0])[0]
+                            - daily.get(start_date + timedelta(days=offset), [0, 0])[1]),
+        )
+        for offset in range(day_count)
+    ]
+    label = (
+        "Datos de demostración"
+        if settings.environment == "demo"
+        else "Movimientos registrados; pueden incluir datos de prueba"
+    )
+    return IncomeSummaryResponse(data=IncomeSummaryData(
+        start_date=start_date,
+        end_date=end_date,
+        collected_minor=collected,
+        expenses_minor=expenses,
+        net_cash_minor=collected - expenses,
+        payment_count=sum(value[1] for value in payment_methods.values()),
+        expense_count=sum(value[1] for value in expense_categories.values()),
+        payments_by_method=[
+            IncomeMethodTotal(method=method, amount_minor=value[0], count=value[1])
+            for method, value in sorted(payment_methods.items())
+        ],
+        expenses_by_category=[
+            ExpenseCategoryTotal(category=category, amount_minor=value[0], count=value[1])
+            for category, value in sorted(expense_categories.items())
+        ],
+        daily=daily_points,
+        data_label=label,
+    ))
 
 
 def income_history_query():

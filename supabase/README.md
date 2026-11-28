@@ -36,6 +36,8 @@ prueba pgTAP corre en una transacción que se revierte al terminar.
 
 - `migrations/20261121000100_initial_schema.sql`: esquema, tipos, tablas,
   restricciones, índices, triggers, permisos y políticas RLS.
+- `migrations/20261128000100_add_expenses.sql`: libro de gastos de caja con
+  idempotencia, reversión append-only, auditoría y acceso exclusivo admin.
 - `seed.sql`: datos ficticios deterministas para desarrollo.
 - `tests/database/`: pruebas pgTAP de estructura, restricciones y aislamiento.
 - `SCHEMA.md`: diagrama y diccionario resumido de datos.
