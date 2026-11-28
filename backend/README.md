@@ -17,6 +17,13 @@ Copy-Item .env.example .env
 
 Para activar la Fase 2 configura en `backend/.env` una URL PostgreSQL con el driver `postgresql+psycopg://` y la URL del proyecto Supabase. Usa `backend/.env.example` como plantilla. El endpoint `GET /api/v1/auth/me` exige un JWT de Supabase y lee `app.profiles(user_id, role, active)`; esos nombres de columnas deben coincidir con la migración que implementa Cristian.
 
+El endpoint público `POST /api/v1/auth/register` requiere también
+`MUEBLERIA_SUPABASE_SECRET_KEY` en FastAPI. Acepta únicamente un Gmail, nombre y
+contraseña, crea la identidad ya confirmada y deja que el trigger de base de datos genere
+un perfil `customer` independiente. FastAPI reenvía la contraseña por HTTPS a Supabase
+Auth y no la persiste en `app`; el endpoint limita por origen los intentos por
+hora mediante `MUEBLERIA_CUSTOMER_REGISTRATION_REQUESTS_PER_HOUR`.
+
 Las cargas firmadas de media requieren `MUEBLERIA_CLOUDINARY_CLOUD_NAME`, `MUEBLERIA_CLOUDINARY_API_KEY` y `MUEBLERIA_CLOUDINARY_API_SECRET`. El secreto solo se usa en el backend. Los tests de integración PostgreSQL se activan con `SUPABASE_TEST_DATABASE_URL` apuntando a una base local migrada y sembrada.
 
 ## Asistente Mía con Groq

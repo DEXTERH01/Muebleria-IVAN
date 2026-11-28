@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-20b"
     groq_timeout_seconds: float = Field(default=12.0, gt=0, le=30)
     assistant_requests_per_minute: int = Field(default=10, ge=1, le=60)
+    customer_registration_requests_per_hour: int = Field(default=5, ge=1, le=100)
 
     @model_validator(mode="after")
     def configure_demo_supabase(self) -> "Settings":
