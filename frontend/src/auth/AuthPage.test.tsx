@@ -10,6 +10,7 @@ vi.mock('./AuthProvider', () => ({
 
 const mockedUseAuth = vi.mocked(useAuth);
 const signIn = vi.fn();
+const signUp = vi.fn();
 
 describe('Supabase Auth pages and role guard', () => {
   afterEach(cleanup);
@@ -17,7 +18,9 @@ describe('Supabase Auth pages and role guard', () => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/iniciar-sesion');
     signIn.mockReset();
+    signUp.mockReset();
     signIn.mockResolvedValue({ userId: 'user-id', role: 'customer' });
+    signUp.mockResolvedValue({ userId: 'new-user-id', role: 'customer', fullName: 'Ana Pérez' });
     mockedUseAuth.mockReturnValue({
       configured: true,
       loading: false,
@@ -25,7 +28,7 @@ describe('Supabase Auth pages and role guard', () => {
       profile: null,
       profileError: null,
       signIn,
-      signUp: vi.fn(),
+      signUp,
       signOut: vi.fn(),
       requestPasswordReset: vi.fn(),
       updatePassword: vi.fn(),
@@ -58,6 +61,47 @@ describe('Supabase Auth pages and role guard', () => {
     expect(password).toHaveAttribute('type', 'text');
     fireEvent.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
     expect(password).toHaveAttribute('type', 'password');
+  });
+
+  it('registers a Gmail customer and opens the customer portal immediately', async () => {
+    window.history.replaceState({}, '', '/crear-cuenta');
+    render(<AuthPage mode="register" />);
+
+    fireEvent.change(screen.getByLabelText('Nombre completo'), {
+      target: { value: 'Ana Pérez' },
+    });
+    fireEvent.change(screen.getByLabelText('Correo Gmail'), {
+      target: { value: '  ANA.PEREZ@GMAIL.COM ' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'clave-segura-123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => expect(signUp).toHaveBeenCalledWith(
+      'ana.perez@gmail.com',
+      'clave-segura-123',
+      'Ana Pérez',
+    ));
+    expect(window.location.pathname).toBe('/mi-cuenta');
+  });
+
+  it('rejects a non-Gmail address before creating an account', async () => {
+    render(<AuthPage mode="register" />);
+
+    fireEvent.change(screen.getByLabelText('Nombre completo'), {
+      target: { value: 'Ana Pérez' },
+    });
+    fireEvent.change(screen.getByLabelText('Correo Gmail'), {
+      target: { value: 'ana@outlook.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'clave-segura-123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('@gmail.com');
+    expect(signUp).not.toHaveBeenCalled();
   });
 
   it('redirects authorized staff to the administrative panel', async () => {

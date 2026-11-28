@@ -3,9 +3,10 @@ import { defineConfig, devices } from '@playwright/test';
 const databaseUrl = process.env.SUPABASE_TEST_DATABASE_URL;
 const authUrl = process.env.SUPABASE_TEST_URL;
 const publishableKey = process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const secretKey = process.env.SUPABASE_TEST_SECRET_KEY;
 const pythonExecutable = process.platform === 'win32'
   ? '..\\backend\\.venv\\Scripts\\python.exe' : '../backend/.venv/bin/python';
-if (!databaseUrl || !authUrl || !publishableKey) {
+if (!databaseUrl || !authUrl || !publishableKey || !secretKey) {
   throw new Error('Configura SUPABASE_TEST_* con supabase status para la prueba local.');
 }
 for (const value of [databaseUrl, authUrl]) {
@@ -33,6 +34,7 @@ export default defineConfig({
       env: {
         MUEBLERIA_ENVIRONMENT: 'test', MUEBLERIA_DATABASE_URL: databaseUrl,
         MUEBLERIA_SUPABASE_URL: authUrl,
+        MUEBLERIA_SUPABASE_SECRET_KEY: secretKey,
         MUEBLERIA_CORS_ORIGINS: '["http://127.0.0.1:4175"]',
       },
     },

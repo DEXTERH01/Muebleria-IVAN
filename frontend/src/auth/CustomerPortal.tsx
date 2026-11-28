@@ -5,6 +5,7 @@ import { listQuotes, type QuoteData, type QuoteStatus } from '../api/modules/quo
 import { Button } from '../components/ui';
 import { Footer, Navbar, navigate } from '../components/layout';
 import { date, moneyMinor } from '../utils/format';
+import { useAuth } from './AuthProvider';
 
 const statusLabel: Record<ApiOrder['status'], string> = {
   confirmed: 'Confirmado',
@@ -29,6 +30,7 @@ const quoteStatusLabel: Record<QuoteStatus, string> = {
 };
 
 export function CustomerPortal() {
+  const auth = useAuth();
   const [orders, setOrders] = useState<ApiOrder[]>([]);
   const [quotes, setQuotes] = useState<QuoteData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,6 +40,20 @@ export function CustomerPortal() {
   const [history, setHistory] = useState<Record<string, ApiOrderDetail['statusHistory']>>({});
   const [historyLoading, setHistoryLoading] = useState<Record<string, boolean>>({});
   const [historyError, setHistoryError] = useState<Record<string, string>>({});
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+
+  const signOut = async () => {
+    setSigningOut(true);
+    setSignOutError(null);
+    try {
+      await auth?.signOut();
+      navigate('/iniciar-sesion');
+    } catch {
+      setSignOutError('No pudimos cerrar la sesión. Inténtalo nuevamente.');
+      setSigningOut(false);
+    }
+  };
 
   const loadPortal = useCallback(async () => {
     setLoading(true);
@@ -85,10 +101,22 @@ export function CustomerPortal() {
       <Navbar />
       <main className="customer-portal-page">
         <header className="customer-portal-heading">
-          <span className="kicker">MI CUENTA</span>
-          <h1>Tus proyectos</h1>
-          <p>Consulta tus cotizaciones, el avance de tus pedidos y sus saldos.</p>
+          <div>
+            <span className="kicker">MI CUENTA</span>
+            <h1>Tus proyectos</h1>
+            <p>Consulta tus cotizaciones, el avance de tus pedidos y sus saldos.</p>
+          </div>
+          <div className="customer-profile-card" aria-label="Perfil del cliente">
+            <div>
+              <strong>{auth?.profile?.fullName || 'Cliente'}</strong>
+              <span>{auth?.session?.user.email}</span>
+            </div>
+            <Button variant="secondary" onClick={() => void signOut()} disabled={signingOut}>
+              {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
+            </Button>
+          </div>
         </header>
+        {signOutError && <p className="portal-notice portal-error" role="alert">{signOutError}</p>}
 
         {loading && <p role="status" className="portal-notice">Cargando tus pedidos…</p>}
         {error && (
