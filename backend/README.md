@@ -79,7 +79,49 @@ crea o actualiza transaccionalmente el usuario, su identidad de correo y el perf
 backend\.venv\Scripts\python.exe backend\scripts\bootstrap_demo_accounts.py --database-auth
 ~~~
 
+## Administrador inicial e invitaciones del equipo
+
+El registro público solo crea clientes. Para dar acceso al equipo sin contraseñas compartidas:
+
+1. Desde Supabase Dashboard, abre **Authentication → Users → Add user → Send invitation** e invita al correo del administrador inicial.
+2. La persona acepta la invitación y confirma su correo.
+3. Desde una terminal confiable, el responsable del proyecto asigna el rol inicial:
+
+~~~powershell
+backend\.venv\Scripts\python.exe backend\scripts\promote_first_admin.py dexterneira.12@gmail.com --full-name "Dexter Peña"
+~~~
+
+El comando exige que la cuenta exista y esté confirmada, asigna `admin` y registra el cambio en `app.audit_logs`. Usa `MUEBLERIA_DATABASE_URL` con permisos de propietario solo en la terminal; no la publiques ni configures en el navegador.
+
+Después del despliegue, configura en Render `MUEBLERIA_SUPABASE_SECRET_KEY` con una clave secreta `sb_secret_...` (o `service_role` heredada) y `MUEBLERIA_SUPABASE_INVITE_REDIRECT_URL` con la URL pública `/restablecer-contrasena`. Añade esa URL a la lista de redirecciones permitidas en Supabase Auth. La clave se usa exclusivamente en FastAPI y nunca se configura como `VITE_*`.
+
+En el panel administrativo, abre **Equipo**, registra el nombre y correo personal de cada integrante y asigna el menor rol que necesite: `operator` para operar pedidos y taller, `admin` para gestionar catálogo, cotizaciones y accesos, o `customer` para probar la experiencia de cliente. Supabase envía un enlace individual; cada persona elige su propia contraseña. Los cambios de rol quedan auditados.
+
+Para probar cotizaciones y pedidos sin mezclar datos comerciales, emplea contactos, direcciones y pagos ficticios identificados como prueba. Las cuatro cuentas demo existentes siguen separadas y el script demo no es necesario para invitar al equipo.
+
 ## Machine learning con datos de prueba
+
+### Pronósticos de cobros para el administrador
+
+`GET /api/v1/analytics/income-forecast` compara último valor, promedio de cuatro
+semanas, regresión lineal, Holt amortiguado, ARIMA(1,1,0) y Prophet. Usa cobros PEN
+registrados, excluye anulaciones y reversiones y conserva la fecha de pago UTC
+almacenada por el formulario. La fecha actual se determina en Lima.
+
+Se omiten la primera semana potencialmente parcial y la semana actual; se rellenan
+con cero las semanas intermedias sin cobros. Se conservan hasta 104 semanas.
+El mínimo operativo es 30 semanas completas y ocho con cobros: no garantiza
+representatividad estadística. Tres cortes cronológicos reservan cuatro semanas
+cada uno; el modelo avanzado se elige solo si reduce el MAE al menos un 5% frente
+a la mejor referencia. Prophet desactiva estacionalidades por falta de evidencia
+de ciclos; no usa regresores externos ni intervalos de confianza.
+
+Los resultados son consultivos, calculados a demanda, con una caché de ocho
+historias por proceso y un cálculo simultáneo por proceso. No hay artefactos
+persistidos ni cambios de pedidos/pagos. Las dependencias se instalan con el
+comando habitual `pip install -e ".[dev]"`. Un modelo que no pueda ajustarse se
+marca no disponible; no se inventa su error. La interfaz distingue explícitamente
+datos de demostración y posibles registros de prueba. No estima utilidad neta.
 
 El entrenamiento se ejecuta fuera de las solicitudes web. Para reproducir los 500 pedidos sintéticos, comparar los modelos, generar los artefactos versionados y registrar sus métricas en Supabase:
 

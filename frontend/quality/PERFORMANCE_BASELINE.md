@@ -44,7 +44,7 @@ Las 300 solicitudes medidas respondieron HTTP 200. No se cuenta la preparación 
 
 ## Inferencia con PostgreSQL y Auth locales
 
-Fecha: 2026-11-28, 09:21 hora de Lima. Python 3.12.10, Supabase CLI 3.4.0 y PostgreSQL 17.12 local. Tras aplicar migraciones y seed desde cero, `./frontend/quality/verify-local.ps1` aprobó el bloque completo: 56 pruebas frontend, build, 93 pruebas backend (diez de integración), Ruff, 68 comprobaciones SQL, seis E2E controlados y un recorrido real en navegador. La medición corresponde a `backend/tests/integration/test_phase7_ml_postgres.py`. El JSON de esta ejecución está en `output/phase7-ml-performance.json`.
+Fecha: 2026-11-28, 09:21 hora de Lima. Python 3.12.10, Supabase CLI 3.4.0 y PostgreSQL 17.12 local. Tras aplicar migraciones y seed desde cero, `./frontend/quality/verify-local.ps1` aprobó el bloque completo: 56 pruebas frontend, build, 93 pruebas backend (diez de integración), Ruff, 68 comprobaciones SQL, seis E2E controlados y un recorrido real en navegador. La medición corresponde a `backend/tests/integration/test_phase7_ml_postgres.py`. El JSON de esta ejecución se conserva en `output/phase7-ml-performance-20261128-0921.json`; el ejecutor actualiza también `output/phase7-ml-performance.json` al repetirlo.
 
 Cada endpoint recibió una primera solicitud separada, 30 solicitudes calientes secuenciales y otras 30 con tres trabajadores. P50/P95 usan rango más cercano. La duración abarca FastAPI TestClient, validación del JWT y rol, carga/inferencia del artefacto y persistencia de la predicción en PostgreSQL. No incluye la red ni Render y no aísla exclusivamente el cálculo del modelo. La primera solicitud no representa necesariamente una carga en frío del proceso.
 

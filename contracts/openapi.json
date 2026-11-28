@@ -95,6 +95,52 @@
         ]
       }
     },
+    "/api/v1/users/invitations": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Create User Invitation",
+        "operationId": "create_user_invitation_api_v1_users_invitations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserInvitationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/products": {
       "get": {
         "tags": [
@@ -1804,6 +1850,32 @@
         ]
       }
     },
+    "/api/v1/analytics/income-forecast": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Comparar pronósticos semanales de cobros",
+        "operationId": "income_forecast_api_v1_analytics_income_forecast_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeForecastResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/analytics/overview": {
       "get": {
         "tags": [
@@ -2557,6 +2629,54 @@
         ],
         "title": "EstimateItemRequest"
       },
+      "ForecastPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "title": "Amountminor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "amountMinor"
+        ],
+        "title": "ForecastPoint"
+      },
+      "ForecastScore": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "maeMinor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maeminor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "status"
+        ],
+        "title": "ForecastScore"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2605,6 +2725,86 @@
           "environment"
         ],
         "title": "HealthResponse"
+      },
+      "IncomeForecastData": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "dataLabel": {
+            "type": "string",
+            "title": "Datalabel"
+          },
+          "selectedModel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedmodel"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "Forecast",
+            "default": []
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastScore"
+            },
+            "type": "array",
+            "title": "Scores",
+            "default": []
+          },
+          "horizonWeeks": {
+            "type": "integer",
+            "title": "Horizonweeks",
+            "default": 4
+          },
+          "validationFolds": {
+            "type": "integer",
+            "title": "Validationfolds",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "dataLabel",
+          "history"
+        ],
+        "title": "IncomeForecastData"
+      },
+      "IncomeForecastResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IncomeForecastData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "IncomeForecastResponse"
       },
       "InferenceData": {
         "properties": {
@@ -3962,6 +4162,18 @@
               }
             ],
             "title": "Createdat"
+          },
+          "reversesPaymentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversespaymentid"
           }
         },
         "type": "object",
@@ -5499,6 +5711,78 @@
           "adjustmentMinor"
         ],
         "title": "SelectedOptionData"
+      },
+      "UserInvitationData": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "fullName": {
+            "type": "string",
+            "title": "Fullname"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "fullName",
+          "role"
+        ],
+        "title": "UserInvitationData"
+      },
+      "UserInvitationRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 5,
+            "title": "Email"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Fullname"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "customer",
+              "operator",
+              "admin"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "fullName",
+          "role"
+        ],
+        "title": "UserInvitationRequest"
+      },
+      "UserInvitationResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UserInvitationData"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Invitación enviada por correo."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "UserInvitationResponse"
       },
       "ValidationError": {
         "properties": {

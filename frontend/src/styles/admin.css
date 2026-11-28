@@ -54,6 +54,8 @@
   margin-top: auto;
   padding: 16px 10px 4px;
   border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
 }
 .sidebar-bottom small {
   display: block;
@@ -63,15 +65,20 @@
   margin-top: 16px;
 }
 .back-client {
+  width: 100%;
+  text-align: left;
   border: 0;
-  background: none;
-  padding: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
   color: var(--wood);
   font-size: 12.5px;
   font-weight: 600;
-  transition: color .2s;
+  transition: color .2s, background .2s;
 }
-.back-client:hover { color: var(--brown); }
+.back-client:hover { color: var(--brown); background: var(--cream-dark); }
+.sidebar-bottom .back-client:nth-of-type(2) { color: var(--muted); }
+.sidebar-bottom .back-client:nth-of-type(2):hover { color: var(--red); background: var(--red-light); }
 
 /* ─── ADMIN MAIN ───────────────────────────────────────────────── */
 .admin-main {
@@ -163,6 +170,24 @@
 .stat-card strong { font-size: 20px; color: var(--brown); font-weight: 800; }
 
 /* ─── DASHBOARD GRID ───────────────────────────────────────────── */
+.dashboard-toolbar { align-items: center; display: flex; justify-content: flex-end; margin: 0 auto 12px; max-width: 1220px; }
+.dashboard-customize-button { background: #fff; border: 1px solid var(--line); border-radius: 9px; color: var(--brown); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; padding: 9px 13px; transition: background .18s, border-color .18s; }
+.dashboard-customize-button:hover { background: var(--cream-dark); border-color: var(--beige); }
+.dashboard-customizer { align-items: center; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 0 auto 16px; max-width: 1220px; padding: 14px 18px; }
+.dashboard-customizer label { align-items: center; color: var(--muted); display: flex; font-size: 12px; gap: 7px; }
+.dashboard-customizer input { accent-color: var(--wood); }
+.dashboard-financial { display: grid; gap: 14px; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 18px auto 0; max-width: 1220px; }
+.dashboard-financial .admin-card { display: grid; gap: 7px; }
+.dashboard-financial small, .forecast-disclaimer { color: var(--muted); font-size: 10px; letter-spacing: .06em; }
+.dashboard-financial strong { color: var(--brown); font-size: 22px; }
+.dashboard-financial span { color: var(--muted); font-size: 11px; }
+.dashboard-forecast { margin: 18px auto 0; max-width: 1220px; }
+.dashboard-bars { align-items: end; display: flex; gap: 12px; min-height: 145px; overflow-x: auto; padding: 12px 4px; }
+.dashboard-bars > div { align-items: center; color: var(--muted); display: flex; flex: 1 0 44px; flex-direction: column; font-size: 10px; gap: 5px; }
+.dashboard-bars i { background: var(--wood); border-radius: 5px 5px 0 0; display: block; max-width: 36px; min-height: 8px; width: 70%; }
+.dashboard-bars .projected i { background: var(--terracotta); }
+.dashboard-bars small { text-transform: capitalize; }
+.forecast-disclaimer { display: block; letter-spacing: normal; margin-top: 6px; }
 .dash-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; margin-top: 18px; }
 .admin-card {
   background: white;
@@ -572,3 +597,18 @@
 .order-project-items li + li { border-top: 1px solid var(--line); padding-top: 18px; }
 .order-project-panel h3 { margin: 18px 0 12px; font-size: 15px; }
 .order-project-panel p, .order-project-panel dd { overflow-wrap: anywhere; }
+.team-page { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); }
+.team-invite-card, .team-invitations-card { align-content: start; }
+.team-invite-form { display: grid; gap: 16px; max-width: 620px; }
+.team-invite-form label { color: var(--ink); display: grid; font-size: 13px; font-weight: 650; gap: 7px; }
+.team-invite-form input, .team-invite-form select { background: var(--cream); border: 1px solid var(--line); border-radius: 9px; color: var(--ink); font: inherit; min-height: 44px; padding: 0 12px; width: 100%; }
+.team-invite-form input:focus, .team-invite-form select:focus { border-color: var(--terracotta); outline: 3px solid color-mix(in srgb, var(--terracotta) 18%, transparent); }
+.team-security-note, .team-empty { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 16px 0 0; }
+.team-invitation-list { list-style: none; margin: 0; padding: 0; }
+.team-invitation-list li { align-items: center; border-top: 1px solid var(--line); display: flex; gap: 11px; padding: 13px 0; }
+.team-avatar { align-items: center; background: var(--cream-dark); border-radius: 50%; color: var(--brown); display: inline-flex; flex: 0 0 38px; font-size: 12px; font-weight: 750; height: 38px; justify-content: center; }
+.team-person { display: grid; gap: 3px; min-width: 0; }
+.team-person strong { color: var(--ink); font-size: 13px; }
+.team-person small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.team-role { background: var(--cream-dark); border-radius: 999px; color: var(--brown); font-size: 10px; margin-left: auto; padding: 6px 9px; white-space: nowrap; }
+@media (max-width: 960px) { .team-page { grid-template-columns: 1fr; } }

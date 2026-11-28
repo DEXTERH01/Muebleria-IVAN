@@ -157,6 +157,10 @@ git push
 
 ## Protocolo de API
 
+- 2026-11-28 · Dexter · Pronóstico de cobros: nuevo endpoint administrativo
+  `GET /analytics/income-forecast` y campo opcional `PaymentOut.reversesPaymentId`.
+  Integración autorizada en Ingresos; sin migraciones ni cambios incompatibles.
+
 1. El autor implementa esquema, servicio, endpoint y prueba en su módulo.
 2. El PR explica campos nuevos, permisos y posibles incompatibilidades.
 3. Dexter integra el router y genera `contracts/openapi.json`.
@@ -174,8 +178,9 @@ conserva autorización por pedido, moneda, pagos y transiciones. OpenAPI se
 exporta desde FastAPI y los tipos TypeScript se regeneran. Revisión de Dexter
 antes de integrar este cambio de su módulo; el PR incluye pruebas de acceso,
 snapshots e integración real. La migración nueva solo repara tres fixtures
-antiguos de cotizaciones, bajo responsabilidad de Cristian. Esta rama incorpora
-el historial del PR #34; su PR se compara contra esa rama para separar la revisión.
+antiguos de cotizaciones, bajo responsabilidad de Cristian. Los cambios de
+historial e ingresos ya integrados se conservan al sincronizar con `main`;
+el PR #39 contiene únicamente el bloque restante de QA y detalle de pedidos.
 
 ## Criterio para integrar un PR
 

@@ -73,6 +73,8 @@ Criterio de salida: frontend y backend construyen y sus pruebas se ejecutan loca
 
 El 2026-11-21 pasaron los tres casos de `backend/tests/integration/test_profile_postgres.py` y 68 comprobaciones de `supabase/tests/database/` contra Supabase publicado. El ejecutor remoto transaccional está en `backend/scripts/run_remote_pgtap.py`; cada archivo finaliza con `ROLLBACK`.
 
+- [x] Preparar acceso del equipo por invitación y rol. Evidencia: endpoint admin-only `POST /api/v1/users/invitations`, servicio Supabase Auth, panel `/admin/equipo`, `backend/scripts/promote_first_admin.py`, contrato OpenAPI y pruebas `backend/tests/test_users_api.py` (5 casos). Suite backend: 85 aprobadas y 9 omitidas; Ruff aprobado el 2026-11-28. El administrador inicial debe aceptar una invitación y confirmarse antes de promoverlo. Falta configurar la clave secreta y URL permitida en Render/Supabase para validar el envío real.
+
 Criterio de salida: todos los roles tienen permisos comprobados mediante pruebas positivas y negativas.
 
 ## Fase 3. Catálogo y cotizaciones
@@ -144,7 +146,7 @@ Criterio de salida: modelos reproducibles, evaluados, versionados e integrados s
 
 ## Fase 7. Calidad y experiencia
 
-- [x] Cubrir flujos críticos con pruebas unitarias. Evidencia: `frontend/src/pages/admin/QuotesStatus.test.tsx`, `frontend/src/pages/admin/PaymentModal.test.tsx`, `frontend/src/pages/admin/OrderActivityPanel.test.tsx` y `frontend/src/api/modules/payment-media.test.ts`; 56 pruebas unitarias en 15 archivos pasaron con `npm run test` el 2026-11-28; `npm run build` también pasó.
+- [x] Cubrir flujos críticos con pruebas unitarias. Evidencia: `frontend/src/pages/admin/QuotesStatus.test.tsx`, `frontend/src/pages/admin/PaymentModal.test.tsx`, `frontend/src/pages/admin/OrderActivityPanel.test.tsx` y `frontend/src/api/modules/payment-media.test.ts`; 62 pruebas unitarias en 18 archivos pasaron con `npm run test` el 2026-11-28; `npm run build` también pasó.
 - [x] Añadir pruebas de integración de API y base de datos. Responsable del bloque local: Cristian. Evidencia del 2026-11-28: diez pruebas PostgreSQL/Auth/ML y 68 comprobaciones pgTAP aprobadas tras aplicar migraciones y seed desde cero. `backend/tests/integration/test_demo_quote_snapshots.py` reproduce y repara los snapshots antiguos del seed sin cambiar totales, pedidos ni pagos; `test_phase4_workflow_postgres.py` exige que la lista administrativa serialice también las cotizaciones sembradas. El navegador real completó cotización → aprobación → pedido → anticipo → producción → saldo → instalación, con saldo cero y ocho eventos consultables por el cliente (`frontend/integration/workshop.spec.ts`).
 - [x] Añadir pruebas E2E con Playwright. Evidencia: `frontend/e2e/quote-flow.spec.ts`, `frontend/e2e/admin-quotes.spec.ts`, `frontend/e2e/payment-voucher.spec.ts`, `frontend/e2e/order-history.spec.ts`; seis casos locales de cotización, aprobación, pago con voucher, historiales, protección de rutas, teclado, Axe y responsive pasaron el 2026-11-28. Los tres casos de demo pública se omiten cuando no se define `DEPLOYED_BASE_URL`.
 - [x] Revisar responsive. Evidencia: cotizador y cotizaciones administrativas sin desborde a 360, 768 y 1440 px en E2E.
@@ -195,6 +197,16 @@ Criterio de salida: una persona externa puede verificar el prototipo y repetir e
 | D-010 | 2026-11-21 | Usar migraciones SQL de Supabase como única fuente de DDL | Auth, RLS, funciones y políticas requieren SQL específico de PostgreSQL; dos sistemas producirían divergencias | SQLAlchemy será ORM, pero no administrará migraciones con Alembic | Equipo completo |
 | D-011 | 2026-11-27 | Migrar el hosting del frontend de Netlify a Cloudflare Pages | Unificar el hosting estático, previews y dominio bajo Cloudflare | El backend permanece en Render; se actualizan CORS, Supabase Auth y la guía de despliegue durante el corte | Dexter |
 | D-012 | 2026-11-28 | Integrar Groq como fallback generativo de Mía | Mejorar preguntas abiertas sin reemplazar respuestas verificables del sistema | La clave vive en FastAPI; hay límite por cliente y fallback local; no se envían datos privados de pedidos | Dexter |
+| D-013 | 2026-11-28 | Administrar accesos del equipo con invitaciones individuales y roles desde el backend | Evitar contraseñas compartidas y evitar que el registro público asigne roles de personal | El primer admin se habilita una sola vez desde terminal confiable; los siguientes usuarios se invitan desde `/admin/equipo`; secretos solo en Render | Dexter |
+
+### Pronósticos de ingresos · Dexter · 2026-11-28
+
+- Comparador de seis modelos con validación temporal, MAE calculado, referencia
+  conservadora y estado de historial insuficiente. Integración en Ingresos solo admin.
+- Se excluyen anulaciones/reversiones. Sin escritura automática de decisiones ML.
+- Verificación local: 60 pruebas frontend, build aprobado, 99 pruebas backend,
+  nueve integraciones omitidas por requerir PostgreSQL local y Ruff aprobado.
+  Métricas de prueba no equivalen a validación comercial.
 
 ## Bloqueos
 

@@ -24,8 +24,8 @@ URL pública: <https://muebleria-ivan.pages.dev>. API y Swagger: <https://mueble
 
 | Evidencia | Resultado | Alcance |
 | --- | --- | --- |
-| Frontend unitario, 2026-11-28 | 56 pruebas en 15 archivos aprobadas; build aprobado | Incluye proyecto aprobado, etapas y pagos; `npm run test` y `npm run build` |
-| Backend, 2026-11-28 | 93 pruebas aprobadas y Ruff sin errores | Incluye diez integraciones PostgreSQL/Auth/ML; Supabase local limpio |
+| Frontend unitario, 2026-11-28 | 62 pruebas en 18 archivos aprobadas; build aprobado | Proyecto, etapas, pagos y cambios integrados de main; ejecución local con `npm run test -- --maxWorkers=1` y `npm run build` |
+| Backend, 2026-11-28 | 112 pruebas aprobadas y Ruff sin errores | Incluye diez integraciones PostgreSQL/Auth/ML; Supabase local limpio |
 | Playwright local, 2026-11-28 | 6 casos controlados y 1 recorrido real aprobados | Cotización, aprobación, pagos, proyecto, historiales, teclado, Axe y responsive; recorrido real hasta instalación y saldo cero |
 | Playwright contra Cloudflare, 2026-11-28 | 3 casos aprobados | Catálogo, detalle, estimación real y protección del portal sin sesión; sin escrituras |
 | PostgreSQL/Supabase, 2026-11-28 | 68 comprobaciones pgTAP aprobadas | Repetidas localmente con migraciones y seed desde cero; evidencia publicada previa del 2026-11-21 |
