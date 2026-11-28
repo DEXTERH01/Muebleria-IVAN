@@ -79,12 +79,12 @@ def main() -> int:
                 text(
                     """
                     insert into app.audit_logs (
-                      actor_user_id, action, entity_type, entity_id,
-                      old_values, new_values
+                    actor_user_id, action, entity_type, entity_id,
+                    old_values, new_values
                     ) values (
-                      null, 'user.first_admin_promoted', 'user_role', :user_id,
-                      jsonb_build_object('role', :previous_role),
-                      '{"role":"admin"}'::jsonb
+                    null, 'user.first_admin_promoted', 'user_role', :user_id,
+                    jsonb_build_object('role', CAST(:previous_role AS text)),
+                    '{"role":"admin"}'::jsonb
                     )
                     """
                 ),

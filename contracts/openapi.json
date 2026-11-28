@@ -1498,6 +1498,226 @@
         }
       }
     },
+    "/api/v1/expenses": {
+      "post": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Registrar gasto pagado",
+        "operationId": "create_expense_api_v1_expenses_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Gasto ya registrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Listar gastos",
+        "operationId": "list_expenses_api_v1_expenses_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Startdate"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Enddate"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Pagesize"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/{expense_id}/void": {
+      "post": {
+        "tags": [
+          "expenses"
+        ],
+        "summary": "Revertir gasto",
+        "operationId": "void_expense_api_v1_expenses__expense_id__void_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "expense_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Expense Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseVoidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/media/signature": {
       "post": {
         "tags": [
@@ -1848,6 +2068,64 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/analytics/income-summary": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Consultar ingresos y gastos por periodo",
+        "operationId": "income_summary_api_v1_analytics_income_summary_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Startdate"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Enddate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeSummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/analytics/income-forecast": {
@@ -2629,6 +2907,277 @@
         ],
         "title": "EstimateItemRequest"
       },
+      "ExpenseCategoryTotal": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "materials",
+              "labor",
+              "rent_services",
+              "delivery",
+              "maintenance",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "title": "Amountminor"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "amountMinor",
+          "count"
+        ],
+        "title": "ExpenseCategoryTotal"
+      },
+      "ExpenseCreate": {
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amountminor"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "materials",
+              "labor",
+              "rent_services",
+              "delivery",
+              "maintenance",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Paymentdate"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "bank_transfer",
+                  "card",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amountMinor",
+          "category",
+          "description",
+          "paymentDate"
+        ],
+        "title": "ExpenseCreate"
+      },
+      "ExpenseListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ExpenseOut"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pageSize": {
+            "type": "integer",
+            "title": "Pagesize"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "title": "ExpenseListResponse"
+      },
+      "ExpenseOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "materials",
+              "labor",
+              "rent_services",
+              "delivery",
+              "maintenance",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "title": "Amountminor"
+          },
+          "currency": {
+            "type": "string",
+            "const": "PEN",
+            "title": "Currency"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Paymentdate"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cash",
+                  "bank_transfer",
+                  "card",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "voided"
+            ],
+            "title": "Status"
+          },
+          "reversesExpenseId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversesexpenseid"
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "description",
+          "amountMinor",
+          "currency",
+          "paymentDate",
+          "method",
+          "reference",
+          "status",
+          "reversesExpenseId"
+        ],
+        "title": "ExpenseOut"
+      },
+      "ExpenseResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ExpenseOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ExpenseResponse"
+      },
+      "ExpenseVoidRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ExpenseVoidRequest"
+      },
       "ForecastPoint": {
         "properties": {
           "date": {
@@ -2726,6 +3275,35 @@
         ],
         "title": "HealthResponse"
       },
+      "IncomeDailyPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "collectedMinor": {
+            "type": "integer",
+            "title": "Collectedminor"
+          },
+          "expensesMinor": {
+            "type": "integer",
+            "title": "Expensesminor"
+          },
+          "netCashMinor": {
+            "type": "integer",
+            "title": "Netcashminor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "collectedMinor",
+          "expensesMinor",
+          "netCashMinor"
+        ],
+        "title": "IncomeDailyPoint"
+      },
       "IncomeForecastData": {
         "properties": {
           "status": {
@@ -2805,6 +3383,121 @@
           "data"
         ],
         "title": "IncomeForecastResponse"
+      },
+      "IncomeMethodTotal": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "bank_transfer",
+              "card",
+              "other"
+            ],
+            "title": "Method"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "title": "Amountminor"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "amountMinor",
+          "count"
+        ],
+        "title": "IncomeMethodTotal"
+      },
+      "IncomeSummaryData": {
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "collectedMinor": {
+            "type": "integer",
+            "title": "Collectedminor"
+          },
+          "expensesMinor": {
+            "type": "integer",
+            "title": "Expensesminor"
+          },
+          "netCashMinor": {
+            "type": "integer",
+            "title": "Netcashminor"
+          },
+          "paymentCount": {
+            "type": "integer",
+            "title": "Paymentcount"
+          },
+          "expenseCount": {
+            "type": "integer",
+            "title": "Expensecount"
+          },
+          "paymentsByMethod": {
+            "items": {
+              "$ref": "#/components/schemas/IncomeMethodTotal"
+            },
+            "type": "array",
+            "title": "Paymentsbymethod"
+          },
+          "expensesByCategory": {
+            "items": {
+              "$ref": "#/components/schemas/ExpenseCategoryTotal"
+            },
+            "type": "array",
+            "title": "Expensesbycategory"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/IncomeDailyPoint"
+            },
+            "type": "array",
+            "title": "Daily"
+          },
+          "dataLabel": {
+            "type": "string",
+            "title": "Datalabel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "startDate",
+          "endDate",
+          "collectedMinor",
+          "expensesMinor",
+          "netCashMinor",
+          "paymentCount",
+          "expenseCount",
+          "paymentsByMethod",
+          "expensesByCategory",
+          "daily",
+          "dataLabel"
+        ],
+        "title": "IncomeSummaryData"
+      },
+      "IncomeSummaryResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IncomeSummaryData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "IncomeSummaryResponse"
       },
       "InferenceData": {
         "properties": {

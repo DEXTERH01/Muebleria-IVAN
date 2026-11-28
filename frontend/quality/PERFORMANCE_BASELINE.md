@@ -64,3 +64,9 @@ Los P95 secuenciales locales quedan por debajo de 300 ms; los concurrentes lo su
 | Alta | Catálogo público P95 848,623 / 1479,572 ms | Medir por separado SQL, pool/conexión y servidor antes de optimizar; repetir los mismos escenarios |
 | Alta | ML local concurrente P95 863,653 / 794,262 ms | Separar tiempo de modelo, JWT y persistencia; medir después en demo con cuenta de operador autorizada |
 | Pendiente de entorno | Arranque en frío público e inferencia desplegada | Medir en una ventana identificada y con configuración de demo, sin presentar la primera solicitud de esta muestra como arranque en frío |
+
+## Verificación tras integrar el libro financiero
+
+El 2026-11-28 pasaron 65 pruebas frontend y el build, 123 pruebas backend con diez integraciones reales, Ruff, 77 comprobaciones SQL, seis E2E controlados y un recorrido real hasta instalación. La ejecución frontend local usó `--maxWorkers=1`. El libro de gastos se comprobó por API con PostgreSQL real, incluyendo permisos, idempotencia, reversión, auditoría y cinco periodos comparados con SQL independiente. Se corrigió la serialización de nulos opcionales de auditoría y se conservaron las dos migraciones con versiones únicas.
+
+Estos resultados de integración no reemplazan las muestras de latencia anteriores. La tabla ML conserva el corte de las 09:21 y su JSON archivado; el archivo sin hora se actualiza al repetir la suite.

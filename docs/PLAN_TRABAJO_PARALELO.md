@@ -178,7 +178,9 @@ conserva autorización por pedido, moneda, pagos y transiciones. OpenAPI se
 exporta desde FastAPI y los tipos TypeScript se regeneran. Revisión de Dexter
 antes de integrar este cambio de su módulo; el PR incluye pruebas de acceso,
 snapshots e integración real. La migración nueva solo repara tres fixtures
-antiguos de cotizaciones, bajo responsabilidad de Cristian. Los cambios de
+antiguos de cotizaciones, bajo responsabilidad de Cristian. Su identificador
+se cambió a `20261128182312` antes de integrar para conservar la migración de
+gastos `20261128000100` recibida de main, sin duplicar versiones. Los cambios de
 historial e ingresos ya integrados se conservan al sincronizar con `main`;
 el PR #39 contiene únicamente el bloque restante de QA y detalle de pedidos.
 
@@ -191,3 +193,13 @@ el PR #39 contiene únicamente el bloque restante de QA y detalle de pedidos.
 - OpenAPI actualizado cuando corresponde.
 - Seguimiento y documentación actualizados.
 - Revisión de la otra persona en cambios de seguridad, base de datos o dinero.
+
+## Siguiente ruta coordinada: ingresos, IA y datos
+
+El alcance y las fases están definidos en `docs/ROADMAP_INGRESOS_IA_Y_DATOS.md`.
+Antes de implementar, abrir una tarea/PR concreta y marcar la propiedad temporal
+del módulo afectado en este plan: Dexter lidera analítica, backend ML y despliegue;
+Cristian lidera UI y migraciones de datos. El pronóstico de cobros ya existe y se
+mantiene en Ingresos; no duplicarlo en Análisis IA. La creación de gastos requiere
+contrato, permisos y migración revisada. La sustitución del proyecto remoto demo
+queda fuera de cualquier tarea hasta tener destino y respaldo restaurable.

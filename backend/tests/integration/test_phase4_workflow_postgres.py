@@ -8,7 +8,7 @@ append-only audit, status, and payment evidence from the disposable local stack.
 """
 
 import os
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID, uuid4
 
 import httpx
@@ -68,6 +68,87 @@ def _create_local_user(label: str) -> tuple[UUID, str, str]:
 def _assert_success(response: httpx.Response, expected: int = 200) -> dict:
     assert response.status_code == expected, response.text
     return response.json()
+
+
+def _verify_cash_ledger(client, engine, admin_headers, customer_headers, day):
+    query = f"startDate={day}&endDate={day}"
+    for path in (f"/api/v1/expenses?{query}", f"/api/v1/analytics/income-summary?{query}"):
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers=customer_headers).status_code == 403
+    payload = {
+        "amountMinor": 12500, "category": "materials", "description": "Material de prueba local",
+        "paymentDate": day.isoformat(), "method": "cash", "reference": uuid4().hex,
+    }
+    headers = {**admin_headers, "Idempotency-Key": f"local-expense-{uuid4()}"}
+    assert client.post(
+        "/api/v1/expenses", headers={**headers, **customer_headers}, json=payload
+    ).status_code == 403
+    expense = _assert_success(client.post("/api/v1/expenses", headers=headers, json=payload), 201)
+    expense_id = expense["data"]["id"]
+    with engine.connect() as connection:
+        audit = connection.execute(text(
+            "select old_values is null, new_values->>'amountMinor' from app.audit_logs "
+            "where entity_type = 'expense' and entity_id = :id and action = 'expense.recorded'"
+        ), {"id": expense_id}).one()
+        assert audit == (True, "12500")
+    replay = _assert_success(client.post("/api/v1/expenses", headers=headers, json=payload))
+    assert replay["data"]["id"] == expense_id
+    assert client.post(
+        "/api/v1/expenses", headers=headers, json={**payload, "amountMinor": 12501}
+    ).status_code == 409
+
+    def assert_summary(start, end):
+        actual = _assert_success(client.get(
+            f"/api/v1/analytics/income-summary?startDate={start}&endDate={end}",
+            headers=admin_headers,
+        ))["data"]
+        bounds = {
+            "start": datetime.combine(start, time.min, tzinfo=UTC),
+            "stop": datetime.combine(end + timedelta(days=1), time.min, tzinfo=UTC),
+        }
+        with engine.connect() as connection:
+            expected = {}
+            for table, reversal in (("payments", "payment"), ("expenses", "expense")):
+                expected[table] = connection.execute(text(
+                    f"select coalesce(sum(amount_minor), 0), count(*) from app.{table} "
+                    f"where status = 'recorded' and reverses_{reversal}_id is null "
+                    "and paid_at >= :start and paid_at < :stop"
+                ), bounds).one()
+        collected, payment_count = expected["payments"]
+        spent, expense_count = expected["expenses"]
+        assert actual["collectedMinor"] == collected
+        assert actual["expensesMinor"] == spent
+        assert actual["netCashMinor"] == collected - spent
+        assert actual["paymentCount"] == payment_count
+        assert actual["expenseCount"] == expense_count
+        assert sum(point["netCashMinor"] for point in actual["daily"]) == collected - spent
+        return actual
+
+    for start, end in (
+        (day, day), (day - timedelta(days=day.weekday()), day), (day.replace(day=1), day),
+        (day.replace(month=1, day=1), day), (day - timedelta(days=2), day + timedelta(days=1)),
+    ):
+        assert_summary(start, end)
+    listed = _assert_success(client.get(f"/api/v1/expenses?{query}", headers=admin_headers))
+    assert expense_id in {item["id"] for item in listed["data"]}
+    reversal = _assert_success(client.post(
+        f"/api/v1/expenses/{expense_id}/void", headers=admin_headers,
+        json={"reason": "Reversión de prueba local"},
+    ))["data"]
+    assert reversal["reversesExpenseId"] == expense_id
+    assert client.post(
+        f"/api/v1/expenses/{expense_id}/void", headers=admin_headers,
+        json={"reason": "Intento duplicado de reversión"},
+    ).status_code == 409
+    assert_summary(day, day)
+    with engine.connect() as connection:
+        assert connection.scalar(text(
+            "select status from app.expenses where id = :id"
+        ), {"id": expense_id}) == "voided"
+        assert connection.scalar(text(
+            "select count(*) from app.audit_logs where entity_type = 'expense' "
+            "and entity_id = :id"
+        ), {"id": expense_id}) == 2
 
 
 def test_quote_to_installed_order_workflow_with_customer_isolation() -> None:
@@ -298,5 +379,6 @@ def test_quote_to_installed_order_workflow_with_customer_isolation() -> None:
             assert detail["items"][0]["productName"] == product["name"]
             assert detail["items"][0]["widthMm"] == limits["minWidthMm"]
             assert payments["total"] == 2
+            _verify_cash_ledger(client, engine, admin_headers, customer_headers, date.today())
     finally:
         engine.dispose()

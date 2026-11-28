@@ -8,7 +8,10 @@
 .income-filters button[aria-pressed=true] { background: var(--brown); color: var(--cream); }
 .income-filters label { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 12px; }
 .income-filters input { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--cream); color: var(--ink); }
-.income-kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+.income-date-range { display: flex; flex-wrap: wrap; gap: 12px; }
+.income-compare { gap: 8px!important; }
+.income-compare input { accent-color: var(--brown); }
+.income-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
 .income-kpis article { background: var(--cream); border: 1px solid var(--line); padding: 25px; border-radius: 16px; display: grid; gap: 12px; }
 .income-kpis article:first-child { background: #294c44; color: #fff; border-color: #294c44; }
 .income-kpis small { font-size: 10px; letter-spacing: 1.2px; }
@@ -29,10 +32,28 @@
 .income-trend > div { display: flex; align-items: center; gap: 12px; font-size: 11px; padding: 9px 0; }
 .income-trend > div > div { flex: 1; background: var(--cream-dark); height: 9px; border-radius: 6px; }
 .income-trend i { display: block; height: 9px; background: #397d72; border-radius: 6px; }
+.income-trend .expense-bar { background: #b46e62; margin-top: 3px; }
+.income-legend { display: flex; align-items: center; gap: 7px; margin-top: 12px!important; }
+.income-legend i { width: 9px; height: 9px; background: #397d72; border-radius: 50%; }
+.income-legend i.expense-key { background: #b46e62; margin-left: 8px; }
 .income-trend b { min-width: 85px; text-align: right; }
 .income-page .income-note { margin: 20px 0; }
 .income-page .income-empty { margin: 36px 0; }
 .income-forecast { margin-top: 24px; }
+.expense-ledger { margin-top: 24px; }
+.expense-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 18px; margin: 4px 0 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--cream); }
+.expense-form label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; }
+.expense-form input, .expense-form select { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--cream); color: var(--ink); }
+.expense-form [role=alert] { grid-column: 1/-1; }
+.expense-form > button { width: fit-content; }
+.expense-table-wrap { overflow-x: auto; }
+.expense-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.expense-table th, .expense-table td { padding: 12px 9px; text-align: left; border-bottom: 1px solid var(--line); }
+.expense-table td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
+.expense-table td small { display: block; margin-top: 4px; color: var(--muted); }
+.expense-category-totals { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.expense-category-totals li { display: flex; gap: 9px; font-size: 11px; color: var(--muted); }
+.expense-category-totals b { color: var(--ink); }
 .forecast-button { background: var(--brown); color: var(--cream); padding: 12px 18px; border: 0; border-radius: 10px; cursor: pointer; flex-shrink: 0; }
 .forecast-button:disabled { opacity: .6; cursor: wait; }
 .income-forecast .forecast-label { margin-bottom: 8px; font-weight: 600; }
@@ -51,4 +72,5 @@
 .forecast-table .selected { background: var(--cream-dark); font-weight: 600; }
 @media(max-width:600px) { .income-forecast .income-toolbar { flex-direction: column; } }
 @media(max-width:1000px) { .income-grid { grid-template-columns: 1fr; } }
-@media(max-width:600px) { .income-kpis { grid-template-columns: 1fr; } .income-toolbar { align-items: flex-start; } .income-filters label { flex-wrap: wrap; } }
+@media(max-width:900px) { .income-kpis { grid-template-columns: repeat(2, 1fr); } }
+@media(max-width:600px) { .income-kpis { grid-template-columns: 1fr; } .income-toolbar { align-items: flex-start; } .income-filters label { flex-wrap: wrap; } .expense-form { grid-template-columns: 1fr; } .expense-table { min-width: 650px; } }

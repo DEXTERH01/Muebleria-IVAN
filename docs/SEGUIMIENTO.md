@@ -146,8 +146,8 @@ Criterio de salida: modelos reproducibles, evaluados, versionados e integrados s
 
 ## Fase 7. Calidad y experiencia
 
-- [x] Cubrir flujos críticos con pruebas unitarias. Evidencia: `frontend/src/pages/admin/QuotesStatus.test.tsx`, `frontend/src/pages/admin/PaymentModal.test.tsx`, `frontend/src/pages/admin/OrderActivityPanel.test.tsx` y `frontend/src/api/modules/payment-media.test.ts`; 62 pruebas unitarias en 18 archivos pasaron con `npm run test` el 2026-11-28; `npm run build` también pasó.
-- [x] Añadir pruebas de integración de API y base de datos. Responsable del bloque local: Cristian. Evidencia del 2026-11-28: diez pruebas PostgreSQL/Auth/ML y 68 comprobaciones pgTAP aprobadas tras aplicar migraciones y seed desde cero. `backend/tests/integration/test_demo_quote_snapshots.py` reproduce y repara los snapshots antiguos del seed sin cambiar totales, pedidos ni pagos; `test_phase4_workflow_postgres.py` exige que la lista administrativa serialice también las cotizaciones sembradas. El navegador real completó cotización → aprobación → pedido → anticipo → producción → saldo → instalación, con saldo cero y ocho eventos consultables por el cliente (`frontend/integration/workshop.spec.ts`).
+- [x] Cubrir flujos críticos con pruebas unitarias. Evidencia: `frontend/src/pages/admin/QuotesStatus.test.tsx`, `frontend/src/pages/admin/PaymentModal.test.tsx`, `frontend/src/pages/admin/OrderActivityPanel.test.tsx` y `frontend/src/api/modules/payment-media.test.ts`; 65 pruebas unitarias en 19 archivos pasaron con `npm run test` el 2026-11-28; `npm run build` también pasó.
+- [x] Añadir pruebas de integración de API y base de datos. Responsable del bloque local: Cristian. Evidencia del 2026-11-28: diez pruebas PostgreSQL/Auth/ML y 77 comprobaciones pgTAP aprobadas tras aplicar migraciones y seed desde cero. `backend/tests/integration/test_demo_quote_snapshots.py` reproduce y repara los snapshots antiguos del seed sin cambiar totales, pedidos ni pagos; `test_phase4_workflow_postgres.py` exige que la lista administrativa serialice también las cotizaciones sembradas. El navegador real completó cotización → aprobación → pedido → anticipo → producción → saldo → instalación, con saldo cero y ocho eventos consultables por el cliente (`frontend/integration/workshop.spec.ts`).
 - [x] Añadir pruebas E2E con Playwright. Evidencia: `frontend/e2e/quote-flow.spec.ts`, `frontend/e2e/admin-quotes.spec.ts`, `frontend/e2e/payment-voucher.spec.ts`, `frontend/e2e/order-history.spec.ts`; seis casos locales de cotización, aprobación, pago con voucher, historiales, protección de rutas, teclado, Axe y responsive pasaron el 2026-11-28. Los tres casos de demo pública se omiten cuando no se define `DEPLOYED_BASE_URL`.
 - [x] Revisar responsive. Evidencia: cotizador y cotizaciones administrativas sin desborde a 360, 768 y 1440 px en E2E.
 - [x] Revisar accesibilidad. Evidencia: auditorías Axe sin infracciones en cotizador, resumen, modal, lista administrativa e historiales; foco de modal probado con teclado. Se corrigieron nombre accesible del logo y contraste de rótulos y navegación tras integrar la nueva identidad visual.
@@ -181,6 +181,16 @@ Criterio de salida: flujos críticos aprobados y resultados reales documentados.
 
 Criterio de salida: una persona externa puede verificar el prototipo y repetir el guion.
 
+## Fase 9. Control financiero de caja
+
+- [x] Agregar libro admin-only de gastos pagados, idempotentes y reversibles con auditoría. Evidencia: `backend/app/api/v1/expenses.py`, `backend/app/models/expense.py`, `supabase/migrations/20261128000100_add_expenses.sql`.
+- [x] Agregar agregación financiera por rango y filtros Día/Semana/Mes/Año/Rango hasta fecha de corte, comparación, lista y registro de gastos. Evidencia: `backend/app/api/v1/analytics.py`, `frontend/src/pages/admin/IncomePage.tsx`.
+- [x] Generar contrato/tipos y cubrir API/UI. Evidencia: `contracts/openapi.json`, `frontend/src/api/generated/schema.d.ts`; frontend 62 pruebas y build aprobados; backend 110 aprobadas, 9 omitidas; Ruff aprobado.
+- [x] Aplicar migraciones en Supabase local y ejecutar pgTAP. Validación de Cristian: 77 comprobaciones SQL y diez integraciones reales aprobadas. El recorrido de `test_phase4_workflow_postgres.py` comprueba gastos, idempotencia, reversión, permisos y resumen diario/semanal/mensual/anual/personalizado contra consultas SQL independientes. No se aplicaron migraciones remotas en este bloque.
+- [x] Corregir el rechazo de gastos por auditoría nula. Responsable del cierre local: Cristian; revisión: Dexter. `AuditLog` usa `JSONB(none_as_null=True)` para ambos snapshots opcionales: la ausencia se guarda como nulo SQL, conforme a las restricciones existentes. El test real comprueba ese valor, dos eventos auditados y la exclusión de anulaciones/reversiones del resultado de caja.
+
+Criterio de salida: la migración y pruebas pgTAP pasan en Supabase local; el resumen corresponde con PostgreSQL en todos los periodos.
+
 ## Registro de decisiones
 
 | ID | Fecha | Decisión | Motivo | Impacto | Responsable |
@@ -207,6 +217,14 @@ Criterio de salida: una persona externa puede verificar el prototipo y repetir e
 - Verificación local: 60 pruebas frontend, build aprobado, 99 pruebas backend,
   nueve integraciones omitidas por requerir PostgreSQL local y Ruff aprobado.
   Métricas de prueba no equivalen a validación comercial.
+
+### Claridad de análisis IA · Dexter · 2026-11-28
+
+- La demanda se calcula bajo demanda como tendencia lineal de pedidos, separada del pronóstico de cobros.
+- Análisis IA consulta `/api/v1/ml/models` para mostrar objetivo, algoritmo, versión, estado y métricas registradas. Optimización conserva su panel propio.
+- Se retiraron recomendaciones y proyecciones de categoría fijas. El riesgo de demora se identifica como heurístico.
+- La tarjeta expone objetivos y métricas registradas de producción, riesgo y segmentación. El contrato de inferencia requiere 13 variables; algunas no están en los datos de pedido actuales, por lo que no se generan predicciones con campos inventados.
+- Verificación: 63 pruebas frontend aprobadas, prueba focalizada de AnalyticsPage aprobada y build de producción aprobado.
 
 ## Bloqueos
 

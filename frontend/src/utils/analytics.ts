@@ -80,7 +80,6 @@ export function categoryDemand(orders: Order[]) {
   return categories.map((label) => {
     const needle = label === 'Closets' ? 'closet' : label === 'Cocinas' ? 'cocina' : label === 'Escritorios' ? 'escritorio' : 'tv';
     const current = orders.filter((order) => order.productType.toLowerCase().includes(needle)).length;
-    const multiplier = label === 'Closets' ? 1.34 : label === 'Cocinas' ? 1.22 : label === 'Escritorios' ? 1.12 : 1.08;
-    return { label, current, projected: Math.max(current + 1, Math.round(current * multiplier + 1)) };
+    return { label, current };
   });
 }

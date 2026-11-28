@@ -24,11 +24,11 @@ URL pública: <https://muebleria-ivan.pages.dev>. API y Swagger: <https://mueble
 
 | Evidencia | Resultado | Alcance |
 | --- | --- | --- |
-| Frontend unitario, 2026-11-28 | 62 pruebas en 18 archivos aprobadas; build aprobado | Proyecto, etapas, pagos y cambios integrados de main; ejecución local con `npm run test -- --maxWorkers=1` y `npm run build` |
-| Backend, 2026-11-28 | 112 pruebas aprobadas y Ruff sin errores | Incluye diez integraciones PostgreSQL/Auth/ML; Supabase local limpio |
+| Frontend unitario, 2026-11-28 | 65 pruebas en 19 archivos aprobadas; build aprobado | Proyecto, etapas, pagos y cambios integrados de main; ejecución local con `npm run test -- --maxWorkers=1` y `npm run build` |
+| Backend, 2026-11-28 | 123 pruebas aprobadas y Ruff sin errores | Incluye diez integraciones PostgreSQL/Auth/ML; Supabase local limpio |
 | Playwright local, 2026-11-28 | 6 casos controlados y 1 recorrido real aprobados | Cotización, aprobación, pagos, proyecto, historiales, teclado, Axe y responsive; recorrido real hasta instalación y saldo cero |
 | Playwright contra Cloudflare, 2026-11-28 | 3 casos aprobados | Catálogo, detalle, estimación real y protección del portal sin sesión; sin escrituras |
-| PostgreSQL/Supabase, 2026-11-28 | 68 comprobaciones pgTAP aprobadas | Repetidas localmente con migraciones y seed desde cero; evidencia publicada previa del 2026-11-21 |
+| PostgreSQL/Supabase, 2026-11-28 | 77 comprobaciones pgTAP aprobadas | Cuatro suites locales, incluidos gastos, con migraciones y seed desde cero; evidencia publicada previa de 68 comprobaciones el 2026-11-21 |
 | API publicada, 2026-11-28 | 300 solicitudes medidas, 0 errores | 50 secuenciales y 50 con tres trabajadores por ruta; primeras solicitudes separadas |
 | ML local, 2026-11-28 | 120 muestras calientes y 2 primeras solicitudes, 0 errores | Versiones y predicciones persistidas; acceso restringido, fallback y ausencia de cambios en pedidos/pagos comprobados |
 
@@ -56,3 +56,5 @@ Las contraseñas de las cuentas demo se gestionan fuera del repositorio. Antes d
 `output/phase7-local-workflow/` conserva cuatro PNG (cotización, proyecto, instalación y portal), más `cliente-local.webm` y `administracion-local.webm`. Las identidades son ficticias y los servicios locales son reales. El recorrido exige dirección, medidas y producto correctos, pagos registrados, instalación, saldo cero y ocho eventos. Se reproduce con `./frontend/quality/verify-local.ps1` sobre Supabase local limpio. Los artefactos no se incluyen en commits ni sustituyen el ensayo o el smoke autenticado público.
 
 La integración detectó y corrigió dos fallos: snapshots antiguos del seed que rompían la lista de cotizaciones y un detalle administrativo sin datos de proyecto. La migración nueva repara únicamente tres fixtures y conserva importes, pedidos y pagos. La ampliación de lectura de pedidos expone el snapshot inmutable, incluidos varios artículos y la dirección guardada; conserva la autorización existente. Backend y contrato requieren revisión de Dexter e integración antes de desplegar esta ampliación.
+
+Al integrar el libro financiero de main se validaron gastos reales locales, reintentos, reversión y totales por cinco periodos contra SQL independiente. Se corrigió el rechazo de gastos causado por guardar `None` como JSON `null` en auditoría: los campos opcionales ahora usan nulo SQL. La migración de reparación del seed recibió un identificador único para conservar también la migración de gastos. Esta evidencia cierra la validación técnica local de Fase 9; no certifica el entorno publicado.
