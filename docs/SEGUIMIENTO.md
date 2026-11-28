@@ -198,6 +198,15 @@ Criterio de salida: una persona externa puede verificar el prototipo y repetir e
 | D-012 | 2026-11-28 | Integrar Groq como fallback generativo de Mía | Mejorar preguntas abiertas sin reemplazar respuestas verificables del sistema | La clave vive en FastAPI; hay límite por cliente y fallback local; no se envían datos privados de pedidos | Dexter |
 | D-013 | 2026-11-28 | Administrar accesos del equipo con invitaciones individuales y roles desde el backend | Evitar contraseñas compartidas y evitar que el registro público asigne roles de personal | El primer admin se habilita una sola vez desde terminal confiable; los siguientes usuarios se invitan desde `/admin/equipo`; secretos solo en Render | Dexter |
 
+### Pronósticos de ingresos · Dexter · 2026-11-28
+
+- Comparador de seis modelos con validación temporal, MAE calculado, referencia
+  conservadora y estado de historial insuficiente. Integración en Ingresos solo admin.
+- Se excluyen anulaciones/reversiones. Sin escritura automática de decisiones ML.
+- Verificación local: 60 pruebas frontend, build aprobado, 99 pruebas backend,
+  nueve integraciones omitidas por requerir PostgreSQL local y Ruff aprobado.
+  Métricas de prueba no equivalen a validación comercial.
+
 ## Bloqueos
 
 | Fecha | Bloqueo | Impacto | Próxima acción | Responsable | Estado |

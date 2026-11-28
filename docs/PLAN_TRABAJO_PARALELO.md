@@ -157,6 +157,10 @@ git push
 
 ## Protocolo de API
 
+- 2026-11-28 · Dexter · Pronóstico de cobros: nuevo endpoint administrativo
+  `GET /analytics/income-forecast` y campo opcional `PaymentOut.reversesPaymentId`.
+  Integración autorizada en Ingresos; sin migraciones ni cambios incompatibles.
+
 1. El autor implementa esquema, servicio, endpoint y prueba en su módulo.
 2. El PR explica campos nuevos, permisos y posibles incompatibilidades.
 3. Dexter integra el router y genera `contracts/openapi.json`.

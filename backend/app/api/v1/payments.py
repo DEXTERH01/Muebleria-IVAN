@@ -37,6 +37,7 @@ def _payment_out(payment: Payment) -> PaymentOut:
         payment_date=payment.paid_at.date(),
         status=payment.status,
         created_at=payment.created_at,
+        reverses_payment_id=payment.reverses_payment_id,
     )
 
 

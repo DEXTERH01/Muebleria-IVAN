@@ -61,6 +61,7 @@ class PaymentOut(BaseModel):
     payment_date: date
     status: PaymentStatus
     created_at: datetime | None = Field(default=None)
+    reverses_payment_id: UUID | None = Field(default=None)
 
 
 class PaymentResponse(BaseModel):
