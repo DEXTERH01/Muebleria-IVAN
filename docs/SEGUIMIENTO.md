@@ -217,6 +217,12 @@ forma explícita a un entorno local o aislado con las migraciones vigentes.
 Criterio de salida: Supabase conserva únicamente el escenario operativo vigente en las tablas
 comerciales y puede reconstruirlo de forma determinista desde el repositorio.
 
+Ampliación autorizada: 48 clientes del historial anterior tienen cuentas customer de Supabase
+Auth con alias de los buzones Gmail autorizados y contraseñas aleatorias; sus 120 cotizaciones
+están enlazadas por `owner_user_id`. Se cargaron 72 pedidos y 143 pagos del periodo 2025-11-30
+a 2026-08-30. Sumados a los 90 días recientes, existen 52 semanas con cobros. Son registros
+sintéticos de evaluación, no una importación de una cartera real.
+
 ## Registro de decisiones
 
 | ID | Fecha | Decisión | Motivo | Impacto | Responsable |

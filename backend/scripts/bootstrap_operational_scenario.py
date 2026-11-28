@@ -599,16 +599,25 @@ def build_rows(catalog: dict[str, list[dict]]) -> dict[str, list[dict]]:
         "maintenance",
         "other",
     )
+    expense_descriptions = {
+        "materials": "Compra de melamina, MDF y herrajes",
+        "labor": "Pago de mano de obra del taller",
+        "rent_services": "Alquiler y servicios del taller",
+        "delivery": "Transporte y entrega de pedidos",
+        "maintenance": "Mantenimiento de herramientas y equipos",
+        "other": "Insumos de acabado y embalaje",
+    }
     for index in range(1, 31):
         paid_at = days[min(len(days) - 1, index * 2)] + timedelta(hours=16)
         amount = 8_500 + (index * 13_700) % 165_000
         original_id = stable_id("expense", index)
         reversed_expense = index in {11, 23}
+        category = expense_categories[index % len(expense_categories)]
         rows["expenses"].append(
             {
                 "id": original_id,
-                "category": expense_categories[index % len(expense_categories)],
-                "description": f"Egreso sintético #{index:02d} [{SCENARIO_CODE}]",
+                "category": category,
+                "description": expense_descriptions[category],
                 "amount_minor": amount,
                 "currency": "PEN",
                 "method": METHODS[index % len(METHODS)],
@@ -626,8 +635,8 @@ def build_rows(catalog: dict[str, list[dict]]) -> dict[str, list[dict]]:
             rows["expenses"].append(
                 {
                     "id": stable_id("expense-reversal", index),
-                    "category": expense_categories[index % len(expense_categories)],
-                    "description": f"Reversión sintética #{index:02d} [{SCENARIO_CODE}]",
+                    "category": category,
+                    "description": f"Reversión: {expense_descriptions[category]}",
                     "amount_minor": amount,
                     "currency": "PEN",
                     "method": METHODS[index % len(METHODS)],

@@ -139,6 +139,24 @@ seed SQL pequeño permanece para desarrollo/pruebas; este escenario es solo de e
 instancia futura de producción debe iniciarse vacía. No ejecutar el generador histórico antiguo
 contra una URL remota compartida.
 
+## Historial ampliado de evaluación
+
+Para ampliar el pronóstico a un año, `scripts/bootstrap_portfolio_history.py` carga 39 semanas
+anteriores al escenario reciente. Usa clientes ficticios, artículos reales del catálogo y los
+Gmail base que autorice el responsable. Los clientes usan alias `+clienteNNN`, y cada alias es
+una identidad customer de Supabase Auth vinculada a sus cotizaciones. Las contraseñas se generan
+aleatoriamente y se establecen desde el flujo **Olvidé mi contraseña**; no se guardan en el repo.
+
+Previsualiza con los Gmail autorizados:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\bootstrap_portfolio_history.py --preview --gmail-base cuenta1@gmail.com --gmail-base cuenta2@gmail.com
+```
+
+Para escribir, añade `--apply --target isolated --confirm-database postgres`. Las direcciones
+alias entregan mensajes al buzón Gmail base y las filas quedan identificadas como datos de
+evaluación. No representa una importación de una cartera real.
+
 Para retirar el historial anterior y conservar únicamente este escenario, primero revisa los
 conteos:
 

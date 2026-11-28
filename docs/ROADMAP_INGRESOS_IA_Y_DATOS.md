@@ -91,7 +91,14 @@ No mostrar cifras ficticias manuales ni prometer que los métodos candidatos est
 Evidencia F3: semilla y UUID deterministas, ventana 2026-08-31 a 2026-11-28, correos
 reservados `.test`, auditoría de origen por entidad, importes PEN en céntimos, medidas en
 milímetros, anticipos 50/50, reversiones enlazadas y guardas CLI para `local`/`isolated`.
-El modo normal es previsualización; no se aplicó el escenario a ninguna base remota.
+El modo normal es previsualización; el escenario se aplicó a Supabase tras aprobar los conteos.
+
+Extensión autorizada para evaluación: `backend/scripts/bootstrap_portfolio_history.py` añade
+39 semanas previas con 48 clientes, 120 cotizaciones, 72 pedidos, pagos y eventos. Usa alias
+Gmail bajo los dos buzones indicados por el responsable, crea identidades Auth de cliente con
+contraseñas aleatorias y las vincula con las cotizaciones. El origen permanece marcado como
+**Datos de evaluación**; no se recibió ni importó una cartera real. En Supabase quedaron
+48/48 perfiles enlazados, 120 cotizaciones de esos clientes y 52 semanas con cobros.
 
 ### F4 · Sustitución controlada del entorno “demo”
 
