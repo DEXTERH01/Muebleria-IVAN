@@ -165,6 +165,18 @@ git push
 
 Un cambio no comunicado en OpenAPI no forma parte del contrato.
 
+### Integración QA de cierre, 2026-11-28
+
+Cristian prepara en `codex/qa-phase7-integration` una ampliación aditiva de
+`GET /api/v1/orders/{order_id}`: artículos del snapshot inmutable y dirección de
+entrega capturada. Resuelve los campos vacíos hallados en el detalle frontend;
+conserva autorización por pedido, moneda, pagos y transiciones. OpenAPI se
+exporta desde FastAPI y los tipos TypeScript se regeneran. Revisión de Dexter
+antes de integrar este cambio de su módulo; el PR incluye pruebas de acceso,
+snapshots e integración real. La migración nueva solo repara tres fixtures
+antiguos de cotizaciones, bajo responsabilidad de Cristian. Esta rama incorpora
+el historial del PR #34; su PR se compara contra esa rama para separar la revisión.
+
 ## Criterio para integrar un PR
 
 - Alcance concreto y responsable identificado.
