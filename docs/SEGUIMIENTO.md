@@ -283,6 +283,12 @@ sintéticos de evaluación, no una importación de una cartera real.
   producto; cuenta cada pedido una vez por categoría e ignora pedidos cancelados.
 - Verificación: 2 pruebas backend, prueba focalizada de AnalyticsPage y build aprobados.
 
+### Manual breve para el administrador · Dexter · 2026-11-28
+
+- Se añadió `docs/MANUAL_ADMINISTRADOR.md` con navegación y tareas de cotizaciones,
+  pedidos, pagos, ingresos, equipo, análisis y optimizaciones; también aclara los límites
+  de datos de prueba, reversión de movimientos y decisiones consultivas.
+
 ## Bloqueos
 
 | Fecha | Bloqueo | Impacto | Próxima acción | Responsable | Estado |
