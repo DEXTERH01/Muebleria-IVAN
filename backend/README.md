@@ -101,6 +101,28 @@ Para probar cotizaciones y pedidos sin mezclar datos comerciales, emplea contact
 
 ## Machine learning con datos de prueba
 
+### Pronósticos de cobros para el administrador
+
+`GET /api/v1/analytics/income-forecast` compara último valor, promedio de cuatro
+semanas, regresión lineal, Holt amortiguado, ARIMA(1,1,0) y Prophet. Usa cobros PEN
+registrados, excluye anulaciones y reversiones y conserva la fecha de pago UTC
+almacenada por el formulario. La fecha actual se determina en Lima.
+
+Se omiten la primera semana potencialmente parcial y la semana actual; se rellenan
+con cero las semanas intermedias sin cobros. Se conservan hasta 104 semanas.
+El mínimo operativo es 30 semanas completas y ocho con cobros: no garantiza
+representatividad estadística. Tres cortes cronológicos reservan cuatro semanas
+cada uno; el modelo avanzado se elige solo si reduce el MAE al menos un 5% frente
+a la mejor referencia. Prophet desactiva estacionalidades por falta de evidencia
+de ciclos; no usa regresores externos ni intervalos de confianza.
+
+Los resultados son consultivos, calculados a demanda, con una caché de ocho
+historias por proceso y un cálculo simultáneo por proceso. No hay artefactos
+persistidos ni cambios de pedidos/pagos. Las dependencias se instalan con el
+comando habitual `pip install -e ".[dev]"`. Un modelo que no pueda ajustarse se
+marca no disponible; no se inventa su error. La interfaz distingue explícitamente
+datos de demostración y posibles registros de prueba. No estima utilidad neta.
+
 El entrenamiento se ejecuta fuera de las solicitudes web. Para reproducir los 500 pedidos sintéticos, comparar los modelos, generar los artefactos versionados y registrar sus métricas en Supabase:
 
 ```powershell

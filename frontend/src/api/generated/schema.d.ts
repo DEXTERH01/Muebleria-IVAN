@@ -516,6 +516,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/income-forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comparar pronósticos semanales de cobros */
+        get: operations["income_forecast_api_v1_analytics_income_forecast_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/overview": {
         parameters: {
             query?: never;
@@ -792,6 +809,25 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** ForecastPoint */
+        ForecastPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Amountminor */
+            amountMinor: number;
+        };
+        /** ForecastScore */
+        ForecastScore: {
+            /** Model */
+            model: string;
+            /** Status */
+            status: string;
+            /** Maeminor */
+            maeMinor?: number | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -813,6 +849,43 @@ export interface components {
              * @enum {string}
              */
             environment: "local" | "test" | "preview" | "demo" | "production";
+        };
+        /** IncomeForecastData */
+        IncomeForecastData: {
+            /** Status */
+            status: string;
+            /** Message */
+            message: string;
+            /** Datalabel */
+            dataLabel: string;
+            /** Selectedmodel */
+            selectedModel?: string | null;
+            /** History */
+            history: components["schemas"]["ForecastPoint"][];
+            /**
+             * Forecast
+             * @default []
+             */
+            forecast: components["schemas"]["ForecastPoint"][];
+            /**
+             * Scores
+             * @default []
+             */
+            scores: components["schemas"]["ForecastScore"][];
+            /**
+             * Horizonweeks
+             * @default 4
+             */
+            horizonWeeks: number;
+            /**
+             * Validationfolds
+             * @default 0
+             */
+            validationFolds: number;
+        };
+        /** IncomeForecastResponse */
+        IncomeForecastResponse: {
+            data: components["schemas"]["IncomeForecastData"];
         };
         /** InferenceData */
         InferenceData: {
@@ -1342,6 +1415,8 @@ export interface components {
             status: "recorded" | "voided";
             /** Createdat */
             createdAt?: string | null;
+            /** Reversespaymentid */
+            reversesPaymentId?: string | null;
         };
         /** PaymentResponse */
         PaymentResponse: {
@@ -3072,6 +3147,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    income_forecast_api_v1_analytics_income_forecast_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeForecastResponse"];
                 };
             };
         };

@@ -1850,6 +1850,32 @@
         ]
       }
     },
+    "/api/v1/analytics/income-forecast": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Comparar pronósticos semanales de cobros",
+        "operationId": "income_forecast_api_v1_analytics_income_forecast_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeForecastResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/analytics/overview": {
       "get": {
         "tags": [
@@ -2603,6 +2629,54 @@
         ],
         "title": "EstimateItemRequest"
       },
+      "ForecastPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "title": "Amountminor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "amountMinor"
+        ],
+        "title": "ForecastPoint"
+      },
+      "ForecastScore": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "maeMinor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maeminor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "status"
+        ],
+        "title": "ForecastScore"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2651,6 +2725,86 @@
           "environment"
         ],
         "title": "HealthResponse"
+      },
+      "IncomeForecastData": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "dataLabel": {
+            "type": "string",
+            "title": "Datalabel"
+          },
+          "selectedModel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedmodel"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "Forecast",
+            "default": []
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastScore"
+            },
+            "type": "array",
+            "title": "Scores",
+            "default": []
+          },
+          "horizonWeeks": {
+            "type": "integer",
+            "title": "Horizonweeks",
+            "default": 4
+          },
+          "validationFolds": {
+            "type": "integer",
+            "title": "Validationfolds",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "dataLabel",
+          "history"
+        ],
+        "title": "IncomeForecastData"
+      },
+      "IncomeForecastResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IncomeForecastData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "IncomeForecastResponse"
       },
       "InferenceData": {
         "properties": {
@@ -3912,6 +4066,18 @@
               }
             ],
             "title": "Createdat"
+          },
+          "reversesPaymentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversespaymentid"
           }
         },
         "type": "object",
