@@ -53,8 +53,6 @@ Las pruebas de `PaymentModal.test.tsx`, `payment-media.test.ts` y `e2e/payment-v
 
 ### Bloque integral local
 
-Estado al guardar el avance (2026-11-28): primera ejecución integral pendiente de completar la descarga e inicio de Supabase local. La corrección de avance de etapas pasó cuatro pruebas de regresión y el build; todavía no hay resultados de navegador ni de latencia ML para este bloque.
-
 Con Python 3.12+, `backend/.venv` preparado y Supabase local migrado y sembrado, ejecuta desde la raíz:
 
 ```powershell
@@ -63,7 +61,19 @@ Con Python 3.12+, `backend/.venv` preparado y Supabase local migrado y sembrado,
 
 El comando comprueba SQL, frontend, backend, integración de ML y el recorrido real en navegador: inicio de sesión de cliente, envío de cotización, aprobación y conversión por administrador, anticipo, producción, saldo e instalación, con consulta del historial del cliente. Crea cuentas y operaciones ficticias únicamente en Supabase local. No reinicia ni borra la base automáticamente; usa una base desechable preparada con `supabase db reset`.
 
-La medición de ambos endpoints ML guarda 30 muestras calientes por endpoint y la primera solicitud por separado en `output/phase7-ml-performance.json`. Incluye FastAPI TestClient, JWT y persistencia PostgreSQL; no representa latencia del despliegue público. Las pruebas exigen persistencia versionada, deniegan acceso a visitantes/clientes y comprueban que inferencia y fallback no alteren pedidos ni pagos.
+Para ejecutar solo SQL, integración PostgreSQL/ML, Ruff y el navegador con servicios reales, usa `./frontend/quality/verify-local.ps1 -IntegrationOnly`. Esta variante no ejecuta las pruebas unitarias, el build ni los E2E con respuestas controladas. El comando sin opciones conserva esas comprobaciones. Las pruebas SQL comprueban los recuentos del seed: antes de repetir el bloque completo, vuelve a preparar exclusivamente la base local desechable con `supabase db reset --local`. Los registros auditados de pruebas anteriores no se eliminan automáticamente.
+
+La medición de ambos endpoints ML guarda 30 muestras calientes secuenciales y 30 con tres trabajadores por endpoint; conserva la primera solicitud por separado en `output/phase7-ml-performance.json`. Incluye FastAPI TestClient, JWT y persistencia PostgreSQL; no representa latencia del despliegue público. Las pruebas exigen persistencia versionada, deniegan acceso a visitantes/clientes y comprueban que inferencia y fallback no alteren pedidos ni pagos.
+
+El recorrido autenticado guarda tres capturas y dos videos WebM, con identidades locales ficticias, en `output/phase7-local-workflow/`. Son respaldo local de cliente y administración; no prueban el despliegue público ni la carga real en Cloudinary. No se incluyen en commits. Los resultados y el método de las mediciones están en [`quality/PERFORMANCE_BASELINE.md`](quality/PERFORMANCE_BASELINE.md).
+
+Para medir las rutas públicas sin crear operaciones, desde la raíz:
+
+```powershell
+node frontend/quality/measure-api.mjs --base-url https://muebleria-ivan.onrender.com --samples 50 --concurrency 3 --output output/phase7-public-performance.json
+```
+
+En esta estación, Node requiere `--use-system-ca` para usar las autoridades de certificados instaladas. El script limita las muestras a 200 y la concurrencia a cinco, registra errores HTTP/red y termina con código distinto de cero si los detecta.
 
 ```powershell
 npm run test

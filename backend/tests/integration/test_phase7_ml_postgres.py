@@ -7,6 +7,7 @@ PHASE7_ML_REPORT to save measured timings, without credentials or user data.
 import json
 import math
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
@@ -33,6 +34,11 @@ pytestmark = pytest.mark.skipif(
     reason="Set SUPABASE_TEST_* to run advisory ML against local Supabase",
 )
 ENDPOINTS = ("production-days", "delay-risk")
+
+
+class LocalMLContext(tuple):
+    def __repr__(self):
+        return "<local ML context; credentials hidden>"
 
 
 def _create_user(role):
@@ -111,11 +117,13 @@ def local_ml():
     settings = Settings(environment="test", database_url=DATABASE_URL, supabase_url=SUPABASE_URL)
     try:
         with TestClient(create_app(settings)) as client:
-            yield (
-                client,
-                engine,
-                payload,
-                {role: {"Authorization": f"Bearer {token}"} for _, token, role in accounts},
+            yield LocalMLContext(
+                (
+                    client,
+                    engine,
+                    payload,
+                    {role: {"Authorization": f"Bearer {token}"} for _, token, role in accounts},
+                )
             )
     finally:
         engine.dispose()
@@ -145,7 +153,10 @@ def test_versioned_predictions_persist_without_changing_orders_or_payments(local
     report = {
         "measuredAt": datetime.now(UTC).isoformat(),
         "environment": "local Supabase + FastAPI TestClient",
-        "method": "nearest rank; 30 sequential warm samples after first request",
+        "method": (
+            "nearest rank; first request separate; "
+            "30 sequential warm samples and 30 with 3 workers"
+        ),
         "dataLabel": "Datos de prueba",
         "endpoints": {},
     }
@@ -153,10 +164,11 @@ def test_versioned_predictions_persist_without_changing_orders_or_payments(local
         durations = []
         prediction_ids = []
         cold_ms = None
-        for index in range(31):
+
+        def request_prediction(_index, problem=endpoint):
             started = perf_counter()
             response = client.post(
-                f"/api/v1/ml/{endpoint}", json=payload, headers=headers["operator"]
+                f"/api/v1/ml/{problem}", json=payload, headers=headers["operator"]
             )
             elapsed = (perf_counter() - started) * 1000
             assert response.status_code == 200, response.text
@@ -165,11 +177,21 @@ def test_versioned_predictions_persist_without_changing_orders_or_payments(local
             assert data["dataLabel"] == "Datos de prueba"
             assert data["fallbackUsed"] is False
             assert data["modelVersion"] == 1
-            prediction_ids.append(data["predictionId"])
+            return elapsed, data["predictionId"]
+
+        for index in range(31):
+            elapsed, prediction_id = request_prediction(index)
+            prediction_ids.append(prediction_id)
             if index == 0:
                 cold_ms = elapsed
             else:
                 durations.append(elapsed)
+        concurrent_started = perf_counter()
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            concurrent_results = list(pool.map(request_prediction, range(30)))
+        concurrent_elapsed_ms = (perf_counter() - concurrent_started) * 1000
+        prediction_ids.extend(prediction_id for _, prediction_id in concurrent_results)
+        concurrent_ordered = sorted(elapsed for elapsed, _ in concurrent_results)
         with Session(engine) as session:
             for prediction_id in prediction_ids:
                 record = session.get(Prediction, prediction_id)
@@ -185,6 +207,14 @@ def test_versioned_predictions_persist_without_changing_orders_or_payments(local
             "firstRequestMs": round(cold_ms, 3),
             "p50Ms": round(ordered[math.ceil(len(ordered) * 0.50) - 1], 3),
             "p95Ms": round(ordered[math.ceil(len(ordered) * 0.95) - 1], 3),
+            "concurrent": {
+                "workers": 3,
+                "samples": len(concurrent_results),
+                "httpErrors": 0,
+                "p50Ms": round(concurrent_ordered[14], 3),
+                "p95Ms": round(concurrent_ordered[28], 3),
+                "elapsedMs": round(concurrent_elapsed_ms, 3),
+            },
         }
     assert _business_snapshot(engine) == before
     report_path = os.getenv("PHASE7_ML_REPORT")

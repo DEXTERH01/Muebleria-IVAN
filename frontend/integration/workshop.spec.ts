@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ browser, request }) => {
@@ -10,6 +12,8 @@ test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ br
   const name = `Cliente local ${nonce.slice(0, 8)}`;
   const authUrl = process.env.SUPABASE_TEST_URL!;
   const publishableKey = process.env.SUPABASE_TEST_PUBLISHABLE_KEY!;
+  const captureDir = process.env.LOCAL_WORKFLOW_CAPTURE_DIR;
+  if (captureDir) await mkdir(captureDir, { recursive: true });
 
   for (const email of [customerEmail, adminEmail]) {
     const response = await request.post(`${authUrl}/auth/v1/signup`, {
@@ -30,14 +34,18 @@ test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ br
     }
   }
 
-  const customerContext = await browser.newContext();
-  const adminContext = await browser.newContext();
+  const contextOptions = {
+    viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' as const,
+    ...(captureDir ? { recordVideo: { dir: captureDir, size: { width: 1280, height: 800 } } } : {}),
+  };
+  const customerContext = await browser.newContext(contextOptions);
+  const adminContext = await browser.newContext(contextOptions);
   const customer = await customerContext.newPage();
   const admin = await adminContext.newPage();
   const login = async (page: Page, email: string) => {
     await page.goto('http://127.0.0.1:4175/iniciar-sesion');
     await page.getByLabel('Correo electrónico').fill(email);
-    await page.getByLabel('Contraseña', { exact: true }).fill(password);
+    await page.getByLabel(/^Contraseña/).fill(password);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page).not.toHaveURL(/iniciar-sesion/);
   };
@@ -53,7 +61,8 @@ test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ br
     const quoteResponse = await created;
     expect(quoteResponse.status()).toBe(201);
     const quote = (await quoteResponse.json()).data;
-    await expect(customer.getByText(quote.code, { exact: true })).toBeVisible();
+    await expect(customer.locator('.summary-success small')).toContainText(quote.code);
+    if (captureDir) await customer.screenshot({ path: join(captureDir, 'cotizacion-local.png') });
 
     await login(admin, adminEmail);
     await admin.goto('http://127.0.0.1:4175/admin/cotizaciones');
@@ -79,7 +88,7 @@ test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ br
       await dialog.getByRole('button', { name: 'Registrar pago', exact: true }).click();
       expect((await payment).status()).toBe(201);
       await expect(dialog).toHaveCount(0);
-      await expect(admin.getByRole('status')).toContainText('Pago registrado correctamente.');
+      await expect(admin.locator('.toast')).toContainText('Pago registrado correctamente.');
     };
     const advance = async (canonicalStatus: string, displayStatus: string) => {
       const moved = admin.waitForResponse((r) => r.url().endsWith('/status')
@@ -96,6 +105,7 @@ test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ br
     await pay('Saldo final');
     await advance('installed', 'instalado');
     await expect(admin.getByRole('button', { name: 'Siguiente etapa →' })).toBeDisabled();
+    if (captureDir) await admin.screenshot({ path: join(captureDir, 'instalacion-local.png') });
 
     await customer.goto('http://127.0.0.1:4175/mi-cuenta');
     const orderCard = customer.locator('.customer-order-card').filter({ hasText: order.code });
@@ -104,8 +114,13 @@ test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ br
       .toContainText(/S\/\s*0/);
     await orderCard.getByRole('button', { name: 'Ver historial de etapas' }).click();
     await expect(orderCard.locator('.order-history-list li')).toHaveCount(8);
+    if (captureDir) await customer.screenshot({ path: join(captureDir, 'portal-local.png') });
   } finally {
     await customerContext.close();
     await adminContext.close();
+    if (captureDir) {
+      await customer.video()?.saveAs(join(captureDir, 'cliente-local.webm'));
+      await admin.video()?.saveAs(join(captureDir, 'administracion-local.webm'));
+    }
   }
 });
