@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthProvider';
+import { ThemeToggle } from '../theme/ThemeProvider';
 import { Button } from './ui';
 import { BrandMark } from './BrandMark';
 import { ThemeToggle } from '../theme/ThemeProvider';
