@@ -21,7 +21,7 @@ export interface AuthContextValue {
   profile: UserProfile | null;
   profileError: string | null;
   signIn(email: string, password: string): Promise<UserProfile>;
-  signUp(email: string, password: string, fullName: string): Promise<boolean>;
+  signUp(email: string, password: string, fullName: string): Promise<UserProfile>;
   signOut(): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
   updatePassword(password: string): Promise<void>;
@@ -29,6 +29,14 @@ export interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 type MeResponse = components['schemas']['MeResponse'];
+type CustomerRegistrationResponse = components['schemas']['CustomerRegistrationResponse'];
+
+async function getProfile(accessToken: string): Promise<UserProfile> {
+  const response = await apiRequest<MeResponse>('/api/v1/auth/me', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  return response.data;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -107,21 +115,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       if (!data.session) throw new Error('No pudimos crear la sesión. Inténtalo nuevamente.');
-      const response = await apiRequest<MeResponse>('/api/v1/auth/me', {
-        headers: { Authorization: `Bearer ${data.session.access_token}` },
-      });
-      setProfile(response.data);
-      return response.data;
+      const nextProfile = await getProfile(data.session.access_token);
+      setProfile(nextProfile);
+      return nextProfile;
     },
     async signUp(email, password, fullName) {
       if (!supabase) throw new Error('Configura Supabase para habilitar el registro.');
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: fullName.trim() } },
+      await apiRequest<CustomerRegistrationResponse>('/api/v1/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, fullName }),
       });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      return Boolean(data.session);
+      if (!data.session) throw new Error('La cuenta se creó, pero no pudimos iniciar la sesión.');
+      const nextProfile = await getProfile(data.session.access_token);
+      setProfile(nextProfile);
+      return nextProfile;
     },
     async signOut() {
       if (!supabase) return;

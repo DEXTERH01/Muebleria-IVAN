@@ -1,16 +1,20 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getOrder, listOrders, type ApiOrder, type ApiOrderDetail } from '../api/modules/orders';
 import { listQuotes, type QuoteData } from '../api/modules/quotes';
 import { CustomerPortal } from './CustomerPortal';
+import { useAuth } from './AuthProvider';
 
 vi.mock('../api/modules/orders', () => ({ listOrders: vi.fn(), getOrder: vi.fn() }));
 vi.mock('../api/modules/quotes', () => ({ listQuotes: vi.fn() }));
+vi.mock('./AuthProvider', () => ({ useAuth: vi.fn() }));
 
 const mockedListOrders = vi.mocked(listOrders);
 const mockedGetOrder = vi.mocked(getOrder);
 const mockedListQuotes = vi.mocked(listQuotes);
+const mockedUseAuth = vi.mocked(useAuth);
+const signOut = vi.fn();
 const order: ApiOrder = {
   id: 'order-uuid',
   code: 'PED-2026-0001',
@@ -62,10 +66,26 @@ const quote = {
 } as QuoteData;
 
 describe('CustomerPortal', () => {
+  afterEach(cleanup);
+
   beforeEach(() => {
     mockedListOrders.mockReset();
     mockedGetOrder.mockReset();
     mockedListQuotes.mockReset();
+    signOut.mockReset();
+    signOut.mockResolvedValue(undefined);
+    mockedUseAuth.mockReturnValue({
+      configured: true,
+      loading: false,
+      session: { user: { email: 'ana.perez@gmail.com' } } as never,
+      profile: { userId: 'customer-id', role: 'customer', fullName: 'Ana Pérez' },
+      profileError: null,
+      signIn: vi.fn(),
+      signUp: vi.fn(),
+      signOut,
+      requestPasswordReset: vi.fn(),
+      updatePassword: vi.fn(),
+    });
     mockedListQuotes.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 100 });
   });
 
@@ -107,5 +127,19 @@ describe('CustomerPortal', () => {
 
     await waitFor(() => expect(screen.getByText('Aún no tienes proyectos')).toBeInTheDocument());
     expect(mockedListOrders).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the active profile and lets the customer sign out', async () => {
+    mockedListOrders.mockResolvedValue([]);
+    window.history.replaceState({}, '', '/mi-cuenta');
+
+    render(<CustomerPortal />);
+
+    expect(screen.getByText('Ana Pérez')).toBeInTheDocument();
+    expect(screen.getByText('ana.perez@gmail.com')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    await waitFor(() => expect(signOut).toHaveBeenCalledOnce());
+    expect(window.location.pathname).toBe('/iniciar-sesion');
   });
 });

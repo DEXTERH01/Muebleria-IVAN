@@ -23,6 +23,11 @@ Para habilitar inicio de sesión, copia `.env.example` como `.env.local` y compl
 la URL de Supabase y su clave `anon` pública. No uses la `service_role` en el frontend.
 En Supabase Auth, configura la URL local y `/restablecer-contrasena` como destinos permitidos.
 
+El registro de clientes solicita nombre, correo `@gmail.com` y contraseña. FastAPI crea
+una identidad confirmada mediante Supabase Auth y el frontend inicia sesión de inmediato;
+la contraseña nunca se guarda en tablas comerciales ni se devuelve en la respuesta. El
+portal muestra el nombre y Gmail del perfil activo y ofrece **Cerrar sesión**.
+
 ## Recorrido E2E local
 
 La suite E2E usa respuestas de API controladas y una sesión de demostración ficticia; no necesita credenciales de Supabase ni modifica datos. Instala Chromium una vez y ejecuta:

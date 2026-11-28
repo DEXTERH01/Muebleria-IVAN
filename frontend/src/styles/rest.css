@@ -613,9 +613,14 @@ img.detail-main-visual {
 }
 .portal-email { color: var(--brown) !important; font-weight: 600; }
 .customer-portal-page { margin: 0 auto; max-width: 1040px; min-height: 62vh; padding: 56px 28px 80px; }
-.customer-portal-heading { margin-bottom: 30px; }
+.customer-portal-heading { align-items: flex-start; display: flex; gap: 24px; justify-content: space-between; margin-bottom: 30px; }
 .customer-portal-heading h1 { color: var(--brown); font-size: clamp(34px, 5vw, 52px); margin: 12px 0; }
 .customer-portal-heading p { color: var(--muted); line-height: 1.6; }
+.customer-profile-card { align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-xs); display: flex; gap: 18px; max-width: 100%; padding: 14px 16px; }
+.customer-profile-card > div { display: grid; gap: 4px; min-width: 0; }
+.customer-profile-card strong { color: var(--brown); font-size: 14px; }
+.customer-profile-card span { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.customer-profile-card .btn { flex: 0 0 auto; white-space: nowrap; }
 .customer-portal-section { margin-top: 36px; }
 .customer-section-heading { align-items: center; display: flex; gap: 20px; justify-content: space-between; margin-bottom: 16px; }
 .customer-section-heading h2 { color: var(--brown); font-size: 25px; margin: 6px 0 0; }
@@ -659,6 +664,8 @@ img.detail-main-visual {
 .order-history-list li p { color: var(--ink); font-size: 12px; margin: 2px 0; }
 @media (max-width: 700px) {
   .customer-portal-page { padding: 38px 18px 56px; }
+  .customer-portal-heading { flex-direction: column; }
+  .customer-profile-card { align-items: stretch; flex-direction: column; width: 100%; }
   .customer-order-card { padding: 18px; }
   .customer-order-details { gap: 18px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .customer-quote-list { grid-template-columns: 1fr; }

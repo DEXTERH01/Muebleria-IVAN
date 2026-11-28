@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar cliente sin confirmación por correo */
+        post: operations["create_customer_account_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/me": {
         parameters: {
             query?: never;
@@ -751,6 +768,38 @@ export interface components {
              * Format: date-time
              */
             updatedAt: string;
+        };
+        /** CustomerRegistrationData */
+        CustomerRegistrationData: {
+            /**
+             * Userid
+             * Format: uuid
+             */
+            userId: string;
+            /** Email */
+            email: string;
+            /** Fullname */
+            fullName: string;
+            /** Role */
+            role: string;
+        };
+        /** CustomerRegistrationRequest */
+        CustomerRegistrationRequest: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+            /** Fullname */
+            fullName: string;
+        };
+        /** CustomerRegistrationResponse */
+        CustomerRegistrationResponse: {
+            data: components["schemas"]["CustomerRegistrationData"];
+            /**
+             * Message
+             * @default Cuenta de cliente creada.
+             */
+            message: string;
         };
         /** CustomerResponse */
         CustomerResponse: {
@@ -2282,6 +2331,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssistantChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_customer_account_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerRegistrationResponse"];
                 };
             };
             /** @description Validation Error */

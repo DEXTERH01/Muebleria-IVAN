@@ -37,13 +37,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           : '/mi-cuenta';
         navigate(safeRedirect(destination));
       } else if (mode === 'register') {
-        const hasSession = await auth.signUp(email.trim(), password, fullName);
-        setMessage(
-          hasSession
-            ? 'Tu cuenta está lista. Ya puedes consultar tus cotizaciones.'
-            : 'Revisa tu correo y confirma la cuenta para iniciar sesión.',
-        );
-        if (hasSession) navigate('/mi-cuenta');
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!normalizedEmail.endsWith('@gmail.com')) {
+          throw new Error('Ingresa un correo válido terminado en @gmail.com.');
+        }
+        await auth.signUp(normalizedEmail, password, fullName);
+        navigate('/mi-cuenta');
       } else if (mode === 'recovery') {
         await auth.requestPasswordReset(email.trim());
         setMessage('Si el correo está registrado, recibirás un enlace para recuperar el acceso.');
@@ -68,7 +67,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   };
   const descriptions: Record<AuthMode, string> = {
     login: 'Consulta tus cotizaciones y sigue tus proyectos desde un solo lugar.',
-    register: 'Regístrate para consultar tus cotizaciones y proyectos.',
+    register: 'Regístrate con tu Gmail y entra de inmediato, sin confirmar el correo.',
     recovery: 'Te enviaremos un enlace para crear una contraseña nueva.',
     'update-password': 'La contraseña debe tener al menos ocho caracteres.',
   };
@@ -127,12 +126,13 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             )}
             {(mode === 'login' || mode === 'register' || mode === 'recovery') && (
               <label>
-                Correo electrónico
+                {mode === 'register' ? 'Correo Gmail' : 'Correo electrónico'}
                 <input
                   type="email"
                   autoComplete={mode === 'login' ? 'username' : 'email'}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
+                  placeholder={mode === 'register' ? 'nombre@gmail.com' : undefined}
                   required
                 />
               </label>

@@ -2,7 +2,7 @@ param([switch]$IntegrationOnly)
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-$names = @('SUPABASE_TEST_DATABASE_URL', 'SUPABASE_TEST_URL', 'SUPABASE_TEST_PUBLISHABLE_KEY', 'PHASE7_ML_REPORT', 'LOCAL_WORKFLOW_CAPTURE_DIR')
+$names = @('SUPABASE_TEST_DATABASE_URL', 'SUPABASE_TEST_URL', 'SUPABASE_TEST_PUBLISHABLE_KEY', 'SUPABASE_TEST_SECRET_KEY', 'PHASE7_ML_REPORT', 'LOCAL_WORKFLOW_CAPTURE_DIR')
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 
@@ -41,6 +41,8 @@ try {
     $env:SUPABASE_TEST_URL = $localStatus.API_URL
     $env:SUPABASE_TEST_PUBLISHABLE_KEY = $localStatus.PUBLISHABLE_KEY
     if (-not $env:SUPABASE_TEST_PUBLISHABLE_KEY) { $env:SUPABASE_TEST_PUBLISHABLE_KEY = $localStatus.ANON_KEY }
+    $env:SUPABASE_TEST_SECRET_KEY = $localStatus.SECRET_KEY
+    if (-not $env:SUPABASE_TEST_SECRET_KEY) { $env:SUPABASE_TEST_SECRET_KEY = $localStatus.SERVICE_ROLE_KEY }
     New-Item -ItemType Directory -Path (Join-Path $repositoryRoot 'output') -Force | Out-Null
     $env:PHASE7_ML_REPORT = Join-Path $repositoryRoot 'output/phase7-ml-performance.json'
     $env:LOCAL_WORKFLOW_CAPTURE_DIR = Join-Path $repositoryRoot 'output/phase7-local-workflow'
