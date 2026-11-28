@@ -181,6 +181,15 @@ Criterio de salida: flujos críticos aprobados y resultados reales documentados.
 
 Criterio de salida: una persona externa puede verificar el prototipo y repetir el guion.
 
+## Fase 9. Control financiero de caja
+
+- [x] Agregar libro admin-only de gastos pagados, idempotentes y reversibles con auditoría. Evidencia: `backend/app/api/v1/expenses.py`, `backend/app/models/expense.py`, `supabase/migrations/20261128000100_add_expenses.sql`.
+- [x] Agregar agregación financiera por rango y filtros Día/Semana/Mes/Año/Rango hasta fecha de corte, comparación, lista y registro de gastos. Evidencia: `backend/app/api/v1/analytics.py`, `frontend/src/pages/admin/IncomePage.tsx`.
+- [x] Generar contrato/tipos y cubrir API/UI. Evidencia: `contracts/openapi.json`, `frontend/src/api/generated/schema.d.ts`; frontend 62 pruebas y build aprobados; backend 110 aprobadas, 9 omitidas; Ruff aprobado.
+- [ ] Aplicar migración en Supabase local y ejecutar pgTAP. El CLI/runtime de Supabase no está instalado en esta estación; el proyecto publicado no se modificó.
+
+Criterio de salida: la migración y pruebas pgTAP pasan en Supabase local; el resumen corresponde con PostgreSQL en todos los periodos.
+
 ## Registro de decisiones
 
 | ID | Fecha | Decisión | Motivo | Impacto | Responsable |
@@ -207,6 +216,14 @@ Criterio de salida: una persona externa puede verificar el prototipo y repetir e
 - Verificación local: 60 pruebas frontend, build aprobado, 99 pruebas backend,
   nueve integraciones omitidas por requerir PostgreSQL local y Ruff aprobado.
   Métricas de prueba no equivalen a validación comercial.
+
+### Claridad de análisis IA · Dexter · 2026-11-28
+
+- La demanda se calcula bajo demanda como tendencia lineal de pedidos, separada del pronóstico de cobros.
+- Análisis IA consulta `/api/v1/ml/models` para mostrar objetivo, algoritmo, versión, estado y métricas registradas. Optimización conserva su panel propio.
+- Se retiraron recomendaciones y proyecciones de categoría fijas. El riesgo de demora se identifica como heurístico.
+- La tarjeta expone objetivos y métricas registradas de producción, riesgo y segmentación. El contrato de inferencia requiere 13 variables; algunas no están en los datos de pedido actuales, por lo que no se generan predicciones con campos inventados.
+- Verificación: 63 pruebas frontend aprobadas, prueba focalizada de AnalyticsPage aprobada y build de producción aprobado.
 
 ## Bloqueos
 

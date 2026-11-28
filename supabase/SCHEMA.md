@@ -19,6 +19,7 @@ erDiagram
   ORDERS ||--o{ PRODUCTION_JOBS : planifica
   ORDERS ||--o{ DELIVERIES : entrega
   ORDERS ||--o{ PAYMENTS : recibe
+  PROFILES ||--o{ EXPENSES : registra
   MEDIA_ASSETS o|--o{ PAYMENTS : respalda
   MODEL_VERSIONS ||--o{ PREDICTIONS : produce
 ```
@@ -42,6 +43,7 @@ erDiagram
 | `deliveries` | Ventana y secuencia de entrega | Cliente en lectura; personal |
 | `media_assets` | Referencias públicas o privadas | Propietario; personal |
 | `payments` | Registro idempotente y reversión | Cliente en lectura; personal |
+| `expenses` | Gastos pagados, categorías y reversión auditada | Administrador |
 | `customer_events` | Eventos autorizados mínimos | Operador y administrador |
 | `model_versions`, `predictions` | Versiones y resultados de ML | Operador y administrador |
 | `optimization_runs` | Ejecuciones consultivas | Operador y administrador |

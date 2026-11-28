@@ -1,7 +1,7 @@
 begin;
 
 set local search_path = app, public, extensions;
-select plan(39);
+select plan(40);
 
 select has_schema('app', 'business schema exists');
 
@@ -34,6 +34,7 @@ select has_table('app', 'production_jobs', 'production_jobs table exists');
 select has_table('app', 'deliveries', 'deliveries table exists');
 select has_table('app', 'media_assets', 'media_assets table exists');
 select has_table('app', 'payments', 'payments table exists');
+select has_table('app', 'expenses', 'expenses table exists');
 select has_table('app', 'customer_events', 'customer_events table exists');
 select has_table('app', 'model_versions', 'model_versions table exists');
 select has_table('app', 'predictions', 'predictions table exists');
@@ -56,7 +57,7 @@ select ok(
 
 select ok(
   (
-    select count(*) = 26 and bool_and(c.relrowsecurity)
+    select count(*) = 27 and bool_and(c.relrowsecurity)
     from pg_class c
     join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'app' and c.relkind = 'r'

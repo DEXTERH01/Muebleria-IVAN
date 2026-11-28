@@ -14,6 +14,7 @@ from app.models.audit_log import AuditLog
 from app.models.base import Base
 from app.models.customer import Customer
 from app.models.delivery_location import DeliveryLocation
+from app.models.expense import Expense
 from app.models.media_asset import MediaAsset
 from app.models.model_version import ModelVersion
 from app.models.optimization_run import OptimizationRun
@@ -30,6 +31,7 @@ __all__ = [
     "Base",
     "Customer",
     "DeliveryLocation",
+    "Expense",
     "MediaAsset",
     "ModelVersion",
     "OptimizationRun",

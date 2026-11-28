@@ -138,6 +138,13 @@ Cada tabla usa clave compuesta y puede marcar una opción como predeterminada. S
 - Un pago no se elimina. Una reversión crea un nuevo registro relacionado y marca el original.
 - Restricción de monto positivo y moneda `PEN`.
 
+### `app.expenses`
+
+- Registro de gastos de caja ya pagados, con categoría (`materials`, `labor`, `rent_services`, `delivery`, `maintenance`, `other`), descripción, importe en céntimos PEN, fecha comercial, medio de pago y referencia opcionales.
+- Cada operación exige una clave de idempotencia y guarda al actor.
+- Los gastos no se borran ni se editan en sitio. Una corrección marca el asiento original como anulado y crea un asiento de reversión relacionado, con motivo en `audit_logs`.
+- Solo el administrador puede consultarlos, registrarlos y revertirlos. La API agrega gastos pagados no revertidos para el resultado neto de caja.
+
 ### `app.media_assets`
 
 - Proveedor, identificador externo, tipo, acceso, propietario, hash y metadatos.
