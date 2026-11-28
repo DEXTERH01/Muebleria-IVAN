@@ -188,7 +188,7 @@ def add_origin_audits(rows: dict[str, list[dict]]) -> None:
                     "action": "scenario.synthetic_record_created",
                     "entity_type": table_name,
                     "entity_id": entity_id,
-                    "old_values": None,
+                    "old_values": {},
                     "new_values": {
                         "dataOrigin": "synthetic",
                         "dataLabel": DATA_LABEL,
