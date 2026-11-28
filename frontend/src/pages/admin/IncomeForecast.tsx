@@ -10,6 +10,18 @@ const weekLabel = (date: string) => new Intl.DateTimeFormat('es-PE', {
   day: 'numeric', month: 'short', timeZone: 'UTC',
 }).format(new Date(`${date}T12:00:00Z`));
 
+function defaultForecastModel(data: IncomeForecastData) {
+  const hasWeeklyVariation = (model: string) => {
+    const amounts = data.forecasts?.[model]?.map((point) => point.amountMinor) ?? [];
+    return amounts.length > 1 && amounts.some((amount) => amount !== amounts[0]);
+  };
+  if (data.bestModel && hasWeeklyVariation(data.bestModel)) return data.bestModel;
+  const varied = data.scores?.filter((score) => score.status === 'evaluated'
+    && score.maeMinor != null && hasWeeklyVariation(score.model))
+    .sort((first, second) => (first.maeMinor ?? Infinity) - (second.maeMinor ?? Infinity));
+  return varied?.[0]?.model ?? data.selectedModel ?? data.bestModel ?? '';
+}
+
 export function IncomeForecast() {
   const [data, setData] = useState<IncomeForecastData | null>(null);
   const [selectedModel, setSelectedModel] = useState('');
@@ -20,7 +32,7 @@ export function IncomeForecast() {
     try {
       const result = await getIncomeForecast();
       setData(result);
-      setSelectedModel(result.selectedModel ?? '');
+      setSelectedModel(defaultForecastModel(result));
     }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'No pudimos calcular el pronóstico.'); }
     finally { setLoading(false); }
@@ -53,6 +65,7 @@ export function IncomeForecast() {
                 {names[score.model] ?? score.model}{score.model === data.bestModel ? ' · Mejor MAE' : ''}
               </option>)}
             </select>
+            <span>La proyección inicia con el menor error entre los modelos que varían por semana; arriba ves el ganador general.</span>
             <span>{activeModel === 'recent_mean'
               ? 'El promedio móvil conserva el mismo valor semanal por definición.'
               : 'Las coincidencias entre semanas pueden reflejar una estimación estable.'}</span></div></div>

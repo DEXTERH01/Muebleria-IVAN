@@ -261,6 +261,10 @@ sintéticos de evaluación, no una importación de una cartera real.
 - Verificación: 4 pruebas focalizadas de interfaz, 9 pruebas focalizadas de backend,
   Ruff y build de producción aprobados. El pronóstico sigue siendo consultivo y usa
   datos identificados de prueba.
+- Ajuste completado: si el ganador general produce una línea plana, el selector carga el
+  modelo de menor MAE entre los que proyectan variación semanal y mantiene visible el
+  ganador general. En el historial de las capturas, ese modelo inicial es Prophet.
+  Prueba focalizada de interfaz (4) y build aprobados.
 
 ### Claridad de análisis IA · Dexter · 2026-11-28
 

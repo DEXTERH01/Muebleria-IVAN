@@ -208,6 +208,15 @@ Evidencia: cada modelo disponible devuelve cuatro pronósticos; Ingresos permite
 y muestra el menor MAE de validación encima del selector. La prueba enfocada de interfaz
 (4), de backend (9) y Ruff pasaron; `npm run build` pasó.
 
+### Ajuste completado · modelo inicial con semanas variables · Dexter · 2026-11-28
+
+Si el modelo con menor MAE proyecta el mismo promedio en todas las semanas, el panel
+inicia con el modelo variable que tenga el menor MAE disponible. El ganador global sigue
+visible arriba y el usuario puede cambiar el selector. La comparación y las predicciones
+no modifican pagos. En el historial de la captura, Prophet es la proyección inicial y el
+promedio móvil continúa identificado como ganador global por MAE. Prueba focalizada de
+interfaz (4) y build de producción aprobados.
+
 El alcance y las fases están definidos en `docs/ROADMAP_INGRESOS_IA_Y_DATOS.md`.
 Antes de implementar, abrir una tarea/PR concreta y marcar la propiedad temporal
 del módulo afectado en este plan: Dexter lidera analítica, backend ML y despliegue;

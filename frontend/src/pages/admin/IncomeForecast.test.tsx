@@ -40,22 +40,27 @@ describe('Pronóstico de cobros', () => {
     expect(screen.getByText('MEJOR EN VALIDACIÓN')).toBeInTheDocument();
   });
 
-  it('cambia la gráfica al algoritmo elegido y conserva su métrica', async () => {
+  it('inicia con el modelo variable mejor puntuado sin ocultar al ganador global', async () => {
+    const predictionDates = ['2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14'];
     vi.mocked(getIncomeForecast).mockResolvedValue({ status: 'baseline', message: 'Se conserva la referencia.',
       dataLabel: 'Datos de demostración', history: [], selectedModel: 'recent_mean', bestModel: 'recent_mean',
       validationFolds: 3, horizonWeeks: 4,
       forecast: [{ date: '2026-11-23', amountMinor: 10000 }],
       forecasts: {
-        recent_mean: [{ date: '2026-11-23', amountMinor: 10000 }],
-        linear: [{ date: '2026-11-23', amountMinor: 12000 }],
+        recent_mean: [10000, 10000, 10000, 10000].map((amountMinor, index) => ({ date: predictionDates[index], amountMinor })),
+        linear: [11000, 12000, 13000, 14000].map((amountMinor, index) => ({ date: predictionDates[index], amountMinor })),
+        prophet: [12000, 13000, 14000, 15000].map((amountMinor, index) => ({ date: predictionDates[index], amountMinor })),
       },
       scores: [{ model: 'recent_mean', status: 'evaluated', maeMinor: 300 },
-        { model: 'linear', status: 'evaluated', maeMinor: 500 }] });
+        { model: 'linear', status: 'evaluated', maeMinor: 700 },
+        { model: 'prophet', status: 'evaluated', maeMinor: 500 }] });
     render(<IncomeForecast />);
     fireEvent.click(screen.getByRole('button', { name: 'Comparar modelos' }));
-    await screen.findByLabelText('Modelo para la proyección');
-    fireEvent.change(screen.getByLabelText('Modelo para la proyección'), { target: { value: 'linear' } });
+    const modelSelect = await screen.findByLabelText('Modelo para la proyección');
+    expect(modelSelect).toHaveValue('prophet');
+    expect(screen.getByText('Promedio de 4 semanas')).toBeInTheDocument();
     expect(document.querySelector('.forecast-trend')).toHaveTextContent(/S\/\s*120/);
-    expect(screen.queryByText(/El promedio móvil conserva el mismo valor semanal/)).not.toBeInTheDocument();
+    fireEvent.change(modelSelect, { target: { value: 'linear' } });
+    expect(document.querySelector('.forecast-trend')).toHaveTextContent(/S\/\s*110/);
   });
 });

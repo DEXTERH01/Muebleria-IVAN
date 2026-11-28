@@ -200,9 +200,11 @@ datos de demostración y posibles registros de prueba. No estima utilidad neta.
 
 La respuesta incluye la proyección de cada modelo disponible. En Ingresos se puede elegir
 cuál mostrar, mientras la parte superior conserva el modelo con menor MAE en las tres
-validaciones temporales. El promedio de cuatro semanas repite su promedio en cada periodo
-por definición; los otros métodos calculan su propia secuencia y también pueden estimar
-estabilidad si el historial no muestra una tendencia clara.
+validaciones temporales. La proyección inicia con el modelo de menor error entre aquellos
+que varían semana a semana, cuando existe uno; así se conserva visible la referencia más
+precisa sin ocultar una proyección distinta. El promedio de cuatro semanas repite su valor
+por definición; los otros métodos también pueden estimar estabilidad si el historial no
+muestra una tendencia clara.
 
 El entrenamiento se ejecuta fuera de las solicitudes web. Para reproducir los 500 pedidos sintéticos, comparar los modelos, generar los artefactos versionados y registrar sus métricas en Supabase:
 
