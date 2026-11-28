@@ -251,6 +251,17 @@ sintéticos de evaluación, no una importación de una cartera real.
   nueve integraciones omitidas por requerir PostgreSQL local y Ruff aprobado.
   Métricas de prueba no equivalen a validación comercial.
 
+### Selector de modelos del pronóstico · Dexter · 2026-11-28
+
+- Ingresos deja elegir cualquier modelo con validación y proyección disponibles; arriba
+  identifica el menor MAE observado y muestra el error semanal. La tabla distingue ese
+  ganador del modelo usado para la gráfica.
+- El servicio devuelve las proyecciones de todos los modelos disponibles. El promedio de
+  cuatro semanas se mantiene plano por definición; la UI explica ese comportamiento.
+- Verificación: 4 pruebas focalizadas de interfaz, 9 pruebas focalizadas de backend,
+  Ruff y build de producción aprobados. El pronóstico sigue siendo consultivo y usa
+  datos identificados de prueba.
+
 ### Claridad de análisis IA · Dexter · 2026-11-28
 
 - La demanda se calcula bajo demanda como tendencia lineal de pedidos, separada del pronóstico de cobros.

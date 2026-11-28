@@ -95,28 +95,36 @@ def compare_forecasts(history: tuple[tuple[date, int], ...], label: str) -> Inco
             # Unavailable dependencies and unstable fits never masquerade as results.
             scores.append(ForecastScore(model=model, status="unavailable"))
     valid = [score for score in scores if score.mae_minor is not None]
+    future_by_model = {}
+    for score in valid:
+        try:
+            future_by_model[score.model] = predict(score.model, dates, values, 4)
+        except Exception:
+            # Keep historical scores separate from models that cannot forecast this history.
+            continue
+    available = [score for score in valid if score.model in future_by_model]
     baseline = min(
-        (score for score in valid if score.model in {"last_value", "recent_mean"}),
+        (score for score in available if score.model in {"last_value", "recent_mean"}),
         key=lambda score: score.mae_minor,
     )
-    winner = min(valid, key=lambda score: score.mae_minor)
+    winner = min(available, key=lambda score: score.mae_minor)
     improved = baseline.mae_minor > 0 and winner.mae_minor <= baseline.mae_minor * 0.95
     selected = winner if improved else baseline
-    try:
-        future = predict(selected.model, dates, values, 4)
-    except Exception:
-        selected = baseline
-        improved = False
-        future = predict(selected.model, dates, values, 4)
     data.status = "validated" if improved else "baseline"
     data.message = (
         "El modelo reduce el error histórico al menos un 5% frente a la referencia."
         if improved else "Se conserva la referencia: la mejora histórica no alcanza el 5%."
     )
     data.selected_model = selected.model
+    data.best_model = winner.model
     data.validation_folds = 3
     data.scores = scores
-    data.forecast = [ForecastPoint(
-        date=dates[-1] + timedelta(weeks=index + 1), amount_minor=round(float(value) * 100)
-    ) for index, value in enumerate(future)]
+    data.forecasts = {
+        model: [ForecastPoint(
+            date=dates[-1] + timedelta(weeks=index + 1),
+            amount_minor=round(float(value) * 100),
+        ) for index, value in enumerate(future)]
+        for model, future in future_by_model.items()
+    }
+    data.forecast = data.forecasts[selected.model]
     return data

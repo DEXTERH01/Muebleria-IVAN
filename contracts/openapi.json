@@ -3445,6 +3445,17 @@
             ],
             "title": "Selectedmodel"
           },
+          "bestModel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestmodel"
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/ForecastPoint"
@@ -3459,6 +3470,17 @@
             "type": "array",
             "title": "Forecast",
             "default": []
+          },
+          "forecasts": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ForecastPoint"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Forecasts",
+            "default": {}
           },
           "scores": {
             "items": {

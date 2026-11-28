@@ -12,15 +12,24 @@ const weekLabel = (date: string) => new Intl.DateTimeFormat('es-PE', {
 
 export function IncomeForecast() {
   const [data, setData] = useState<IncomeForecastData | null>(null);
+  const [selectedModel, setSelectedModel] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function calculate() {
     setLoading(true); setError(null); setData(null);
-    try { setData(await getIncomeForecast()); }
+    try {
+      const result = await getIncomeForecast();
+      setData(result);
+      setSelectedModel(result.selectedModel ?? '');
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'No pudimos calcular el pronóstico.'); }
     finally { setLoading(false); }
   }
-  const forecast = data?.forecast ?? [];
+  const activeModel = selectedModel || data?.selectedModel || '';
+  const forecast = data?.forecasts?.[activeModel] ?? data?.forecast ?? [];
+  const availableScores = data?.scores?.filter((score) => score.status === 'evaluated'
+    && data.forecasts?.[score.model]) ?? [];
+  const bestScore = data?.scores?.find((score) => score.model === data.bestModel);
   const chart = [...(data?.history.slice(-8) ?? []).map(point => ({ ...point, projected: false })),
     ...forecast.map(point => ({ ...point, projected: true }))];
   const max = Math.max(1, ...chart.map(point => point.amountMinor));
@@ -34,15 +43,26 @@ export function IncomeForecast() {
       <p className="forecast-label">{data.dataLabel} · {data.history.length} semanas completas</p>
       <p role="status">{data.message}</p>
       {!!forecast.length && <>
-        <div className="forecast-summary"><div><small>COBROS ESTIMADOS · 4 SEMANAS</small><strong>{moneyMinor(forecast.reduce((sum, point) => sum + point.amountMinor, 0))}</strong></div>
-          <div><small>MODELO SELECCIONADO</small><b>{names[data.selectedModel ?? ''] ?? data.selectedModel}</b><span>Orientativo; no garantiza ingresos futuros.</span></div></div>
+        <div className="forecast-summary"><div><small>MEJOR EN VALIDACIÓN</small><strong>{names[data.bestModel ?? ''] ?? data.bestModel}</strong>
+            <span>{bestScore?.maeMinor == null ? 'Sin error calculado' : `Error medio: ${moneyMinor(bestScore.maeMinor)} por semana`}</span></div>
+          <div><small>COBROS ESTIMADOS · 4 SEMANAS</small><strong>{moneyMinor(forecast.reduce((sum, point) => sum + point.amountMinor, 0))}</strong>
+            <span>Orientativo; no garantiza ingresos futuros.</span></div>
+          <div className="forecast-model-control"><label htmlFor="forecast-model">Modelo para la proyección</label>
+            <select id="forecast-model" value={activeModel} onChange={(event) => setSelectedModel(event.target.value)}>
+              {availableScores.map((score) => <option key={score.model} value={score.model}>
+                {names[score.model] ?? score.model}{score.model === data.bestModel ? ' · Mejor MAE' : ''}
+              </option>)}
+            </select>
+            <span>{activeModel === 'recent_mean'
+              ? 'El promedio móvil conserva el mismo valor semanal por definición.'
+              : 'Las coincidencias entre semanas pueden reflejar una estimación estable.'}</span></div></div>
         <div className="income-grid"><div><h3>Historial y proyección semanal</h3><p>Verde: cobros registrados · Terracota: estimaciones</p>
           <div className="income-trend forecast-trend">{chart.map(point => <div key={point.date}>
             <span>{weekLabel(point.date)}{point.projected ? ' *' : ''}</span><div><i className={point.projected ? 'projected' : ''} style={{ width: `${point.amountMinor / max * 100}%` }} /></div><b>{moneyMinor(point.amountMinor)}</b>
           </div>)}</div><p>* Estimación de la semana que comienza en esa fecha.</p></div>
-          <div><h3>¿Qué modelo se ajustó mejor?</h3><p>Error absoluto medio por semana en {data.validationFolds} pruebas de 4 semanas. Menor es mejor.</p>
-            <table className="forecast-table"><thead><tr><th>Modelo</th><th>Error medio</th></tr></thead><tbody>{data.scores?.map(score => <tr key={score.model} className={score.model === data.selectedModel ? 'selected' : ''}>
-              <td>{names[score.model] ?? score.model}{score.model === data.selectedModel ? ' · Elegido' : ''}</td><td>{score.maeMinor == null ? 'No disponible' : moneyMinor(score.maeMinor)}</td>
+          <div><h3>Comparación de algoritmos</h3><p>Error absoluto medio por semana en {data.validationFolds} pruebas de 4 semanas. Menor es mejor.</p>
+            <table className="forecast-table"><thead><tr><th>Modelo</th><th>Error medio</th></tr></thead><tbody>{data.scores?.map(score => <tr key={score.model} className={score.model === activeModel ? 'selected' : ''}>
+              <td>{names[score.model] ?? score.model}{score.model === data.bestModel ? ' · Mejor validado' : ''}{score.model === activeModel ? ' · Proyección' : ''}</td><td>{score.maeMinor == null ? 'No disponible' : moneyMinor(score.maeMinor)}</td>
             </tr>)}</tbody></table></div></div>
       </>}
     </>}

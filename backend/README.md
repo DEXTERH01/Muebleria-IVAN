@@ -198,6 +198,12 @@ comando habitual `pip install -e ".[dev]"`. Un modelo que no pueda ajustarse se
 marca no disponible; no se inventa su error. La interfaz distingue explícitamente
 datos de demostración y posibles registros de prueba. No estima utilidad neta.
 
+La respuesta incluye la proyección de cada modelo disponible. En Ingresos se puede elegir
+cuál mostrar, mientras la parte superior conserva el modelo con menor MAE en las tres
+validaciones temporales. El promedio de cuatro semanas repite su promedio en cada periodo
+por definición; los otros métodos calculan su propia secuencia y también pueden estimar
+estabilidad si el historial no muestra una tendencia clara.
+
 El entrenamiento se ejecuta fuera de las solicitudes web. Para reproducir los 500 pedidos sintéticos, comparar los modelos, generar los artefactos versionados y registrar sus métricas en Supabase:
 
 ```powershell

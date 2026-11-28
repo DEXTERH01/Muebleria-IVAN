@@ -74,6 +74,24 @@ def test_better_linear_model_is_selected(monkeypatch):
     assert result.status == "validated"
     assert result.scores[-1].mae_minor == 0
     assert result.forecast[0].amount_minor == 46000
+    assert result.best_model == "linear"
+    assert result.forecasts["linear"] == result.forecast
+    service.compare_forecasts.cache_clear()
+
+
+def test_forecasts_include_each_available_model_prediction(monkeypatch):
+    def predict(model, dates, values, horizon):
+        if model == "linear":
+            return values[-1] + np.arange(1, horizon + 1) * 25
+        return np.repeat(np.mean(values[-4:]), horizon)
+
+    monkeypatch.setattr(service, "MODELS", ("recent_mean", "linear"))
+    monkeypatch.setattr(service, "predict", predict)
+    service.compare_forecasts.cache_clear()
+    result = service.compare_forecasts(history(), "Prueba")
+    assert set(result.forecasts) == {"recent_mean", "linear"}
+    assert len({point.amount_minor for point in result.forecasts["recent_mean"]}) == 1
+    assert len({point.amount_minor for point in result.forecasts["linear"]}) == 4
     service.compare_forecasts.cache_clear()
 
 

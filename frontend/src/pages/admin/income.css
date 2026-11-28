@@ -59,6 +59,9 @@
 .income-forecast .forecast-label { margin-bottom: 8px; font-weight: 600; }
 .forecast-summary { display: flex; flex-wrap: wrap; gap: 24px 60px; padding: 24px 0; margin: 16px 0; border-block: 1px solid var(--line); }
 .forecast-summary > div { display: grid; gap: 8px; }
+.forecast-model-control label { font-size: 12px; font-weight: 600; }
+.forecast-model-control select { min-width: 220px; max-width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--cream); color: var(--ink); font: inherit; }
+.forecast-model-control span { max-width: 320px; }
 .forecast-summary small { font-size: 10px; letter-spacing: 1px; color: var(--muted); }
 .forecast-summary strong { font-size: 30px; font-variant-numeric: tabular-nums; }
 .forecast-summary span { font-size: 12px; color: var(--muted); }

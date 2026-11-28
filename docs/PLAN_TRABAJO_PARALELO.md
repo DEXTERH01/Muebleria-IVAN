@@ -196,6 +196,18 @@ el PR #39 contiene únicamente el bloque restante de QA y detalle de pedidos.
 
 ## Siguiente ruta coordinada: ingresos, IA y datos
 
+### Tarea completada · pronóstico de cobros seleccionable · Dexter · 2026-11-28
+
+Dexter modifica el servicio ML, el esquema de respuesta y el panel de Ingresos para
+devolver las proyecciones por modelo, permitir elegir el algoritmo y destacar el menor
+MAE medido en validación temporal. La selección no escribe ni modifica cobros. No requiere
+migración; OpenAPI y tipos se regeneran desde FastAPI. Esta tarea no comparte archivos con
+la UI de Análisis IA ni con las migraciones de Cristian.
+
+Evidencia: cada modelo disponible devuelve cuatro pronósticos; Ingresos permite elegirlos
+y muestra el menor MAE de validación encima del selector. La prueba enfocada de interfaz
+(4), de backend (9) y Ruff pasaron; `npm run build` pasó.
+
 El alcance y las fases están definidos en `docs/ROADMAP_INGRESOS_IA_Y_DATOS.md`.
 Antes de implementar, abrir una tarea/PR concreta y marcar la propiedad temporal
 del módulo afectado en este plan: Dexter lidera analítica, backend ML y despliegue;

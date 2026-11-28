@@ -1068,6 +1068,8 @@ export interface components {
             dataLabel: string;
             /** Selectedmodel */
             selectedModel?: string | null;
+            /** Bestmodel */
+            bestModel?: string | null;
             /** History */
             history: components["schemas"]["ForecastPoint"][];
             /**
@@ -1075,6 +1077,13 @@ export interface components {
              * @default []
              */
             forecast: components["schemas"]["ForecastPoint"][];
+            /**
+             * Forecasts
+             * @default {}
+             */
+            forecasts: {
+                [key: string]: components["schemas"]["ForecastPoint"][];
+            };
             /**
              * Scores
              * @default []
