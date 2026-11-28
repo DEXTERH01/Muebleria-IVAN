@@ -98,6 +98,22 @@ def test_quote_to_installed_order_workflow_with_customer_isolation() -> None:
         admin_headers = {"Authorization": f"Bearer {admin_token}"}
 
         with TestClient(create_app(settings)) as client:
+            # The admin list must serialize seed fixtures as well as new API writes.
+            seeded_quotes = _assert_success(
+                client.get("/api/v1/quotes?page=1&pageSize=100", headers=admin_headers)
+            )["data"]["items"]
+            expected_seed_totals = {
+                "COT-2026-0001": 120000,
+                "COT-2026-0002": 180000,
+                "COT-2026-0003": 95000,
+            }
+            for code, total in expected_seed_totals.items():
+                seeded = next(quote for quote in seeded_quotes if quote["code"] == code)
+                assert seeded["totalMinor"] == total
+                item = seeded["items"][0]
+                assert item["breakdown"]["unitTotalMinor"] == total
+                assert item["accessories"][0]["name"]
+
             catalog = _assert_success(client.get("/api/v1/products?page=1&pageSize=10"))
             assert catalog["data"]["total"] >= 1
             product_summary = catalog["data"]["items"][0]

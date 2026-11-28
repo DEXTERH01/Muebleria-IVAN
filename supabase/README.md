@@ -36,6 +36,10 @@ prueba pgTAP corre en una transacción que se revierte al terminar.
 
 - `migrations/20261121000100_initial_schema.sql`: esquema, tipos, tablas,
   restricciones, índices, triggers, permisos y políticas RLS.
+- `migrations/20261128000100_repair_demo_quote_snapshots.sql`: adapta los tres
+  snapshots antiguos del seed al contrato actual de cotizaciones. Conserva sus
+  componentes originales y totales; no recalcula precios ni modifica pedidos o
+  pagos. Las bases ya sembradas necesitan aplicar esta migración al integrarla.
 - `seed.sql`: datos ficticios deterministas para desarrollo.
 - `tests/database/`: pruebas pgTAP de estructura, restricciones y aislamiento.
 - `SCHEMA.md`: diagrama y diccionario resumido de datos.
