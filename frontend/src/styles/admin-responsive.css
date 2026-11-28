@@ -155,12 +155,20 @@
   }
 
   .page-actions,
-  .kanban-intro {
+  .kanban-intro,
+  .customer-filters {
     align-items: stretch;
     flex-direction: column;
   }
 
   .page-actions .search {
+    width: 100%;
+  }
+
+  .customer-filters input,
+  .customer-filters select,
+  .customer-filters .customer-search input {
+    min-width: 0;
     width: 100%;
   }
 

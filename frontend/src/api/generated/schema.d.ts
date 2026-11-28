@@ -78,6 +78,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Team Members */
+        get: operations["get_team_members_api_v1_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Team Member */
+        patch: operations["patch_team_member_api_v1_users__user_id__patch"];
+        trace?: never;
+    };
     "/api/v1/users/invitations": {
         parameters: {
             query?: never;
@@ -2277,14 +2311,64 @@ export interface components {
             /** Adjustmentminor */
             adjustmentMinor: number;
         };
+        /** TeamMemberData */
+        TeamMemberData: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string | null;
+            /** Fullname */
+            fullName: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "operator" | "admin";
+            /** Active */
+            active: boolean;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+        };
+        /** TeamMemberListResponse */
+        TeamMemberListResponse: {
+            /** Data */
+            data: components["schemas"]["TeamMemberData"][];
+        };
+        /** TeamMemberUpdateRequest */
+        TeamMemberUpdateRequest: {
+            /** Fullname */
+            fullName?: string | null;
+            /** Role */
+            role?: ("operator" | "admin") | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** TeamMemberUpdateResponse */
+        TeamMemberUpdateResponse: {
+            data: components["schemas"]["TeamMemberData"];
+            /**
+             * Message
+             * @default Cambios guardados.
+             */
+            message: string;
+        };
         /** UserInvitationData */
         UserInvitationData: {
             /** Email */
             email: string;
             /** Fullname */
             fullName: string;
-            /** Role */
-            role: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "customer" | "operator" | "admin";
         };
         /** UserInvitationRequest */
         UserInvitationRequest: {
@@ -2431,6 +2515,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    get_team_members_api_v1_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberListResponse"];
+                };
+            };
+        };
+    };
+    patch_team_member_api_v1_users__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamMemberUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberUpdateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

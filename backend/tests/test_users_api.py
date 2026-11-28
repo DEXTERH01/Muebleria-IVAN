@@ -1,4 +1,5 @@
 import asyncio
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ from app.api.v1.users import router as users_router
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
 from app.core.security import CurrentUser, get_current_user
-from app.services.user_invitation import UserInvitationError, invite_user
+from app.services.user_invitation import UserInvitationError, invite_user, update_team_member
 
 
 class FakeSession:
@@ -26,6 +27,12 @@ class FakeSession:
 
     def commit(self):
         self.committed = True
+
+    def rollback(self):
+        pass
+
+    def scalars(self, _query):
+        return type("Scalars", (), {"all": lambda _self: [self.profile]})()
 
 
 def _client(role: str = "admin") -> TestClient:
@@ -74,6 +81,63 @@ def test_invite_requires_supported_role() -> None:
         json={"email": "ana@example.com", "fullName": "Ana López", "role": "owner"},
     )
 
+    assert response.status_code == 422
+
+
+def test_admin_can_list_team_members(monkeypatch) -> None:
+    member_id = uuid4()
+    listing = AsyncMock(return_value=[{
+        "id": member_id,
+        "email": "ana@example.com",
+        "full_name": "Ana López",
+        "role": "operator",
+        "active": True,
+        "created_at": datetime(2026, 11, 28, tzinfo=UTC),
+    }])
+    monkeypatch.setattr("app.api.v1.users.list_team_members", listing)
+
+    response = _client().get("/api/v1/users")
+
+    assert response.status_code == 200
+    assert response.json()["data"][0]["email"] == "ana@example.com"
+    assert response.json()["data"][0]["role"] == "operator"
+
+
+def test_operator_cannot_list_or_edit_team_members() -> None:
+    member_id = uuid4()
+    client = _client(role="operator")
+
+    assert client.get("/api/v1/users").status_code == 403
+    assert client.patch(f"/api/v1/users/{member_id}", json={"active": False}).status_code == 403
+
+
+def test_admin_can_update_team_member(monkeypatch) -> None:
+    member_id = uuid4()
+    update = AsyncMock(return_value={
+        "id": member_id,
+        "email": "ana@example.com",
+        "full_name": "Ana María López",
+        "role": "admin",
+        "active": True,
+        "created_at": datetime(2026, 11, 28, tzinfo=UTC),
+    })
+    monkeypatch.setattr("app.api.v1.users.update_team_member", update)
+
+    response = _client().patch(
+        f"/api/v1/users/{member_id}",
+        json={"fullName": " Ana María   López ", "role": "admin"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["fullName"] == "Ana María López"
+    assert update.await_args.kwargs["changes"] == {
+        "full_name": "Ana María López",
+        "role": "admin",
+    }
+
+
+def test_team_member_update_requires_nonempty_patch() -> None:
+    response = _client().patch(f"/api/v1/users/{uuid4()}", json={})
     assert response.status_code == 422
 
 
@@ -150,3 +214,71 @@ def test_invite_user_requires_server_secret_before_network_call(monkeypatch) -> 
         raise AssertionError("Expected an invitation configuration error")
 
     request.assert_not_awaited()
+
+
+def test_update_team_member_deactivates_auth_and_audits(monkeypatch) -> None:
+    user_id = uuid4()
+    actor_user_id = uuid4()
+    session = FakeSession()
+    session.profile.user_id = user_id
+    session.profile.role = "operator"
+    session.profile.active = True
+    session.profile.created_at = datetime(2026, 11, 20, tzinfo=UTC)
+
+    class Response:
+        status_code = 200
+
+    class Client:
+        def __init__(self, *, timeout):
+            assert timeout == 20
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def put(self, url, *, headers, json):
+            assert url.endswith(f"/auth/v1/admin/users/{user_id}")
+            assert headers["apikey"] == "secret-for-test"
+            assert json == {"ban_duration": "876000h"}
+            return Response()
+
+    monkeypatch.setattr("app.services.user_invitation.httpx.AsyncClient", Client)
+    result = asyncio.run(update_team_member(
+        user_id=user_id,
+        actor_user_id=actor_user_id,
+        changes={"active": False},
+        session=session,
+        settings=Settings(
+            _env_file=None,
+            supabase_url="https://supabase.example",
+            supabase_secret_key="secret-for-test",
+        ),
+    ))
+
+    assert result["active"] is False
+    assert session.profile.active is False
+    assert session.added[0].action == "user.deactivated"
+    assert session.committed
+
+
+def test_last_active_admin_cannot_be_deactivated() -> None:
+    session = FakeSession()
+    session.profile.user_id = uuid4()
+    session.profile.role = "admin"
+    session.profile.active = True
+
+    try:
+        asyncio.run(update_team_member(
+            user_id=session.profile.user_id,
+            actor_user_id=uuid4(),
+            changes={"active": False},
+            session=session,
+            settings=Settings(_env_file=None),
+        ))
+    except UserInvitationError as error:
+        assert error.status_code == 409
+        assert "administrador activo" in error.message
+    else:
+        raise AssertionError("Expected the last active admin to be protected")
