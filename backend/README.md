@@ -106,6 +106,38 @@ En el panel administrativo, abre **Equipo**, registra el nombre y correo persona
 
 Para probar cotizaciones y pedidos sin mezclar datos comerciales, emplea contactos, direcciones y pagos ficticios identificados como prueba. Las cuatro cuentas demo existentes siguen separadas y el script demo no es necesario para invitar al equipo.
 
+## Escenario operativo sintético de 90 días
+
+`scripts/bootstrap_operational_scenario.py` genera un escenario determinista de exactamente
+90 días para evaluación: clientes y direcciones `.test`, cotizaciones variadas, pedidos,
+producción, entregas, anticipos/saldos, reversiones de pagos y gastos categorizados. Todos los
+registros quedan vinculados a `SCENARIO-90D-2026` mediante auditoría y se rotulan **Datos de
+prueba**. No crea cuentas, vouchers ni credenciales.
+
+El modo predeterminado solo consulta el catálogo, valida relaciones/balances y muestra conteos;
+no escribe:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\bootstrap_operational_scenario.py --preview
+```
+
+La escritura exige un destino explícito y es idempotente. Para Supabase local:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\bootstrap_operational_scenario.py --apply --target local
+```
+
+Para otra base aislada se exige además confirmar su nombre exacto:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\bootstrap_operational_scenario.py --apply --target isolated --confirm-database nombre_base
+```
+
+La base debe tener todas las migraciones, incluida `app.expenses`, y un catálogo activo. El
+seed SQL pequeño permanece para desarrollo/pruebas; este escenario es solo de evaluación y una
+instancia futura de producción debe iniciarse vacía. No ejecutar el generador histórico antiguo
+contra una URL remota compartida.
+
 ## Machine learning con datos de prueba
 
 ### Pronósticos de cobros para el administrador
