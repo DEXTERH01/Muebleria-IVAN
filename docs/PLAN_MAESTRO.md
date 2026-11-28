@@ -130,7 +130,7 @@ modelos y escenario transaccional sintético de tres meses está planificada en
 `docs/ROADMAP_INGRESOS_IA_Y_DATOS.md`; el pronóstico de cobros vive en Ingresos,
 mientras la demanda de pedidos y los modelos productivos viven en Análisis IA.
 
-Supabase Auth gestionará la identidad. El frontend enviará el JWT a FastAPI y el backend verificará identidad y rol antes de ejecutar operaciones protegidas.
+Supabase Auth gestionará la identidad. FastAPI crea las cuentas públicas de cliente como identidades confirmadas, sin almacenar ni devolver la contraseña; el navegador inicia sesión en Supabase con las credenciales elegidas. El frontend enviará el JWT a FastAPI y el backend verificará identidad y rol antes de ejecutar operaciones protegidas.
 
 ## Roles del equipo
 
@@ -157,7 +157,7 @@ Una persona puede ocupar varios roles, pero cada responsabilidad debe tener un r
 | RN-06 | Los operadores actualizan producción y registran pagos, pero no modifican precios ni roles |
 | RN-07 | Una cotización referencial tiene una vigencia de siete días |
 | RN-08 | Los vouchers se almacenan como recursos privados |
-| RN-09 | El cliente se autentica por correo en la primera versión |
+| RN-09 | El cliente se registra con un correo `@gmail.com`, nombre y contraseña; Supabase Auth activa la cuenta sin confirmación por correo y conserva la contraseña cifrada |
 | RN-10 | Las predicciones y optimizaciones apoyan la decisión humana y no ejecutan cambios automáticos |
 | RN-11 | Los cambios sensibles deben registrar usuario, fecha, valor anterior y valor nuevo |
 | RN-12 | Los clientes solo pueden consultar sus propias cotizaciones y pedidos |
