@@ -36,7 +36,9 @@ prueba pgTAP corre en una transacción que se revierte al terminar.
 
 - `migrations/20261121000100_initial_schema.sql`: esquema, tipos, tablas,
   restricciones, índices, triggers, permisos y políticas RLS.
-- `migrations/20261128000100_repair_demo_quote_snapshots.sql`: adapta los tres
+- `migrations/20261128000100_add_expenses.sql`: libro de gastos de caja con
+  idempotencia, reversión append-only, auditoría y acceso exclusivo admin.
+- `migrations/20261128000200_repair_demo_quote_snapshots.sql`: adapta los tres
   snapshots antiguos del seed al contrato actual de cotizaciones. Conserva sus
   componentes originales y totales; no recalcula precios ni modifica pedidos o
   pagos. Las bases ya sembradas necesitan aplicar esta migración al integrarla.
