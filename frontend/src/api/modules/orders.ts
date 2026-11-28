@@ -53,15 +53,17 @@ export async function setOrderStatus(
   return response.data;
 }
 
-export async function listPayments(orderId: string): Promise<ApiPayment[]> {
-  const response = await apiRequest<PaymentListResponse>(
-    `/api/v1/orders/${encodeURIComponent(orderId)}/payments?page=1&pageSize=100`,
+export async function getPaymentPage(orderId: string, page = 1, pageSize = 20): Promise<PaymentListResponse> {
+  return apiRequest<PaymentListResponse>(
+    `/api/v1/orders/${encodeURIComponent(orderId)}/payments?page=${page}&pageSize=${pageSize}`,
   );
+}
+
+export async function listPayments(orderId: string): Promise<ApiPayment[]> {
+  const response = await getPaymentPage(orderId, 1, 100);
   const payments = [...response.data];
   for (let page = 2; page <= Math.ceil(response.total / 100); page += 1) {
-    const next = await apiRequest<PaymentListResponse>(
-      `/api/v1/orders/${encodeURIComponent(orderId)}/payments?page=${page}&pageSize=100`,
-    );
+    const next = await getPaymentPage(orderId, page, 100);
     payments.push(...next.data);
   }
   return payments;
