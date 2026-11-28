@@ -179,7 +179,7 @@ exporta desde FastAPI y los tipos TypeScript se regeneran. Revisión de Dexter
 antes de integrar este cambio de su módulo; el PR incluye pruebas de acceso,
 snapshots e integración real. La migración nueva solo repara tres fixtures
 antiguos de cotizaciones, bajo responsabilidad de Cristian. Su identificador
-se cambió a `20261128182312` antes de integrar para conservar la migración de
+se unificó en la versión compartida `20261128000200` para conservar la migración de
 gastos `20261128000100` recibida de main, sin duplicar versiones. Los cambios de
 historial e ingresos ya integrados se conservan al sincronizar con `main`;
 el PR #39 contiene únicamente el bloque restante de QA y detalle de pedidos.

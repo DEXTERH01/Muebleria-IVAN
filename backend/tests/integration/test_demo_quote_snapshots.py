@@ -11,7 +11,7 @@ DATABASE_URL = os.getenv("SUPABASE_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not DATABASE_URL, reason="Requires disposable local Supabase")
 MIGRATION = (
     Path(__file__).resolve().parents[3]
-    / "supabase/migrations/20261128182312_repair_demo_quote_snapshots.sql"
+    / "supabase/migrations/20261128000200_repair_demo_quote_snapshots.sql"
 )
 
 
