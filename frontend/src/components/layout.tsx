@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthProvider';
+import { ThemeToggle } from '../theme/ThemeProvider';
 import { Button } from './ui';
 import { BrandMark } from './BrandMark';
 export function Logo(){return <button className="logo" onClick={()=>navigate('/')} title="Ir al inicio"><BrandMark /><span className="logo-divider" aria-hidden="true"/><span className="logo-copy"><span className="logo-wordmark">Mueblería <i>Iván</i></span><span className="logo-tagline">DISEÑO A TU MEDIDA</span></span></button>}
