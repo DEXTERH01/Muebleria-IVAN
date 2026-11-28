@@ -158,5 +158,3 @@ def test_expense_create_requires_idempotency_key():
         "paymentDate": "2026-11-20",
     })
     assert response.status_code == 422
-
-\n
