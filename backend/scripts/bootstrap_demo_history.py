@@ -12,6 +12,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import MetaData, Table, create_engine, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.engine import make_url
 
 from app.algorithms.astar import optimize_route
 from app.algorithms.hill_climbing import (
@@ -855,6 +856,12 @@ def main() -> int:
     settings = Settings()
     if not settings.database_url:
         raise SystemExit("MUEBLERIA_DATABASE_URL no está configurada.")
+    database_host = (make_url(settings.database_url).host or "").lower()
+    if database_host not in {"localhost", "127.0.0.1", "::1"}:
+        raise SystemExit(
+            "El generador histórico legado está bloqueado fuera de una base local. "
+            "Usa bootstrap_operational_scenario.py para el entorno de evaluación."
+        )
     engine = create_engine(settings.database_url, pool_pre_ping=True)
     immutable_tables = {"order_items", "order_status_events", "payments", "audit_logs"}
     table_order = (

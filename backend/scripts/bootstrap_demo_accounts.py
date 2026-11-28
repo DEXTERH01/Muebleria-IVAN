@@ -20,10 +20,10 @@ from app.core.config import BACKEND_DIR, Settings
 from app.models.profile import Profile
 
 AUTH_ACCOUNTS = (
-    ("admin.demo@example.com", "Administrador Demo", "admin"),
-    ("operador.demo@example.com", "Operador Demo", "operator"),
-    ("cliente.ana.demo@example.com", "Ana Cliente Demo", "customer"),
-    ("cliente.luis.demo@example.com", "Luis Cliente Demo", "customer"),
+    ("admin.demo@example.com", "Administrador de evaluación", "admin"),
+    ("operador.demo@example.com", "Operador de evaluación", "operator"),
+    ("cliente.ana.demo@example.com", "Ana, cliente de evaluación", "customer"),
+    ("cliente.luis.demo@example.com", "Luis, cliente de evaluación", "customer"),
 )
 PAGE_SIZE = 1000
 

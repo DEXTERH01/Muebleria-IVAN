@@ -49,7 +49,7 @@ Las suites SQL administran su propia transacción y terminan con `ROLLBACK`.
 
 Las sesiones SQLAlchemy se cierran al terminar la solicitud. Los servicios que escriban datos deben confirmar explícitamente sus transacciones; esta capa no crea ni modifica tablas. Las migraciones SQL viven en `supabase/migrations/`.
 
-## Cuentas de demostración por rol
+## Cuentas de evaluación por rol
 
 El seed SQL crea perfiles ficticios, pero no cuentas capaces de iniciar sesión. Para crear o
 actualizar cuentas reales de Supabase Auth y sincronizar sus roles en app.profiles, ejecuta el
@@ -75,8 +75,9 @@ cuentas con la misma contraseña temporal indicada:
 | cliente.ana.demo@example.com | Cliente (customer) |
 | cliente.luis.demo@example.com | Cliente (customer) |
 
-No guardes estas credenciales en el repositorio ni configures la clave secreta en Netlify o Render.
-Para una exposición pública, usa una contraseña temporal y cámbiala o elimina las cuentas al terminar.
+Los nombres visibles se identifican como cuentas de evaluación. No guardes estas credenciales en
+el repositorio ni configures la clave secreta en Cloudflare Pages o Render. Para una exposición
+pública, usa una contraseña temporal y cámbiala o elimina las cuentas al terminar.
 
 Si Supabase Auth responde 429 Too Many Requests o no está disponible durante la preparación de
 la demo, se puede usar el modo de recuperación con la conexión PostgreSQL configurada. Este modo
@@ -137,6 +138,23 @@ La base debe tener todas las migraciones, incluida `app.expenses`, y un catálog
 seed SQL pequeño permanece para desarrollo/pruebas; este escenario es solo de evaluación y una
 instancia futura de producción debe iniciarse vacía. No ejecutar el generador histórico antiguo
 contra una URL remota compartida.
+
+Para retirar el historial anterior y conservar únicamente este escenario, primero revisa los
+conteos:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\replace_with_operational_scenario.py --preview
+```
+
+La limpieza remota exige confirmar la base y el código del escenario:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\replace_with_operational_scenario.py --apply --target isolated --confirm-database postgres --confirm-scenario SCENARIO-90D-2026
+```
+
+La operación es transaccional. Conserva catálogo, materiales, modelos, usuarios, roles y
+configuración; retira clientes, cotizaciones, pedidos, pagos, archivos privados y analítica del
+historial anterior. El generador histórico legado queda bloqueado para bases no locales.
 
 ## Machine learning con datos de prueba
 

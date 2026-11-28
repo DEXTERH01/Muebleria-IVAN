@@ -203,6 +203,20 @@ Criterio de salida: la migración y pruebas pgTAP pasan en Supabase local; el re
 Criterio de salida: el escenario puede revisarse antes de escribir y solo puede aplicarse de
 forma explícita a un entorno local o aislado con las migraciones vigentes.
 
+## Ruta ingresos, IA y datos · F4
+
+- [x] Sustituir el historial comercial anterior dentro del proyecto Supabase conservado.
+  Evidencia: `backend/scripts/replace_with_operational_scenario.py`; previsualización y limpieza
+  transaccional con confirmación de base y escenario.
+- [x] Conservar catálogo, Auth, roles, modelos y configuración, y bloquear el generador histórico
+  legado contra bases remotas.
+- [x] Verificar el resultado remoto: 24 clientes, 60 cotizaciones, 36 pedidos, 66 pagos, 32 gastos
+  y 732 auditorías de `SCENARIO-90D-2026`; cero registros comerciales fuera del escenario.
+- [x] Actualizar los nombres visibles de las cuatro cuentas conservadas a “evaluación”.
+
+Criterio de salida: Supabase conserva únicamente el escenario operativo vigente en las tablas
+comerciales y puede reconstruirlo de forma determinista desde el repositorio.
+
 ## Registro de decisiones
 
 | ID | Fecha | Decisión | Motivo | Impacto | Responsable |

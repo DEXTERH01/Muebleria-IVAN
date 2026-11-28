@@ -95,10 +95,15 @@ El modo normal es previsualización; no se aplicó el escenario a ninguna base r
 
 ### F4 · Sustitución controlada del entorno “demo”
 
-- Primero decidir si “borrar demo” significa quitar datos semilla, retirar el proyecto Supabase remoto o solo ocultar etiquetas. Son operaciones distintas.
-- Preparar un proyecto/entorno destino y aplicar migraciones versionadas; importar escenario de tres meses allí; validar Auth, RLS, API, Frontend, reportes, copias de seguridad y restauración.
-- Cambiar secretos y URLs de despliegue solo después de la validación integral y un periodo de reversión acordado.
-- Archivar/exportar y retirar el proyecto anterior únicamente al final, con respaldo restaurable y comprobación del proyecto exacto. Nunca ejecutar `db reset` remoto ni borrar tablas/datos de una instancia compartida para “limpiarla”.
+- [x] Decidir el alcance: conservar el proyecto Supabase, catálogo, Auth, roles, modelos y configuración; retirar únicamente el historial comercial anterior y mantener el escenario `SCENARIO-90D-2026`.
+- [x] Aplicar la migración aditiva de gastos, cargar el escenario de tres meses y verificar sus conteos antes de limpiar.
+- [x] Ejecutar `backend/scripts/replace_with_operational_scenario.py` con confirmación explícita de base y escenario. La transacción retiró 50 clientes, 126 cotizaciones, 75 pedidos, 123 pagos y sus relaciones anteriores.
+- [x] Confirmar el resultado: permanecen 24 clientes, 60 cotizaciones, 36 pedidos, 66 pagos, 32 gastos y 732 auditorías del escenario; no quedan registros comerciales fuera del escenario.
+- [x] Mantener URLs y secretos de despliegue porque el proyecto Supabase no cambió. Las cuentas conservadas usan nombres visibles de evaluación y el generador histórico queda bloqueado fuera de bases locales.
+
+La persona responsable decidió que el historial anterior no requería restauración. El escenario
+vigente es reconstruible desde migraciones y el generador determinista; no se ejecutó `db reset`
+ni se retiró el proyecto Supabase.
 
 ### F5 · Aceptación y cierre
 
