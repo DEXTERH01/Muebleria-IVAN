@@ -312,6 +312,19 @@ def build_rows(catalog: dict[str, list[dict]]) -> dict[str, list[dict]]:
             "dataLabel": DATA_LABEL,
             "scenarioCode": SCENARIO_CODE,
         }
+        selected_material = {
+            "id": str(material["id"]),
+            "code": material["code"],
+            "name": material["name"],
+            "adjustmentMinor": 0,
+        }
+        selected_finish = {
+            "id": str(finish["id"]),
+            "code": finish["code"],
+            "name": finish["name"],
+            "adjustmentMinor": 0,
+        }
+        unit_total = line_total // quantity
         rows["quote_items"].append(
             {
                 "id": quote_item_id,
@@ -332,8 +345,18 @@ def build_rows(catalog: dict[str, list[dict]]) -> dict[str, list[dict]]:
                 "product_name_snapshot": product["name"],
                 "base_price_minor": product["base_price_minor"],
                 "calculation_breakdown": {
-                    "baseMinor": product["base_price_minor"],
-                    "adjustmentMinor": adjustment,
+                    "pricing": {
+                        "referenceBaseMinor": product["base_price_minor"],
+                        "sizeAdjustedBaseMinor": unit_total,
+                        "materialMinor": 0,
+                        "finishMinor": 0,
+                        "accessoriesMinor": 0,
+                        "rulesMinor": 0,
+                        "unitTotalMinor": unit_total,
+                    },
+                    "material": selected_material,
+                    "finish": selected_finish,
+                    "appliedRules": [],
                     **origin,
                 },
                 "line_total_minor": line_total,
