@@ -208,22 +208,22 @@ values
     '61000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001',
     '40000000-0000-4000-8000-000000000003', 1, 1800, 800, 450,
     '30000000-0000-4000-8000-000000000001', '31000000-0000-4000-8000-000000000002',
-    '[{"code":"PASACABLE","quantity":1}]', '{"doors":2}', 'Centro TV Nogal',
-    118000, '{"baseMinor":118000,"finishMinor":6500,"discountMinor":-4500}', 120000
+    '[{"id":"32000000-0000-4000-8000-000000000003","code":"PASACABLE","name":"Pasacables","adjustmentMinor":0,"quantity":1}]', '{"doors":2}', 'Centro TV Nogal',
+    118000, '{"pricing":{"referenceBaseMinor":118000,"sizeAdjustedBaseMinor":118000,"materialMinor":0,"finishMinor":6500,"accessoriesMinor":0,"rulesMinor":-4500,"unitTotalMinor":120000},"material":{"id":"30000000-0000-4000-8000-000000000001","code":"MEL-18","name":"Melamina 18 mm","adjustmentMinor":0},"finish":{"id":"31000000-0000-4000-8000-000000000002","code":"NOGAL","name":"Nogal","adjustmentMinor":6500},"appliedRules":[],"legacySeedSnapshot":{"pricing":{"baseMinor":118000,"finishMinor":6500,"discountMinor":-4500},"accessories":[{"code":"PASACABLE","quantity":1}]}}', 120000
   ),
   (
     '61000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002',
     '40000000-0000-4000-8000-000000000001', 1, 2000, 2200, 600,
     '30000000-0000-4000-8000-000000000002', '31000000-0000-4000-8000-000000000003',
-    '[{"code":"LED-CALIDA","quantity":1}]', '{"doors":3,"drawers":2}', 'Ropero Andino',
-    145000, '{"baseMinor":145000,"materialMinor":12000,"extrasMinor":23000}', 180000
+    '[{"id":"32000000-0000-4000-8000-000000000002","code":"LED-CALIDA","name":"Iluminación LED cálida","adjustmentMinor":0,"quantity":1}]', '{"doors":3,"drawers":2}', 'Ropero Andino',
+    145000, '{"pricing":{"referenceBaseMinor":145000,"sizeAdjustedBaseMinor":145000,"materialMinor":12000,"finishMinor":0,"accessoriesMinor":0,"rulesMinor":23000,"unitTotalMinor":180000},"material":{"id":"30000000-0000-4000-8000-000000000002","code":"MDF-18","name":"MDF 18 mm","adjustmentMinor":12000},"finish":{"id":"31000000-0000-4000-8000-000000000003","code":"BLANCO","name":"Blanco satinado","adjustmentMinor":0},"appliedRules":[],"legacySeedSnapshot":{"pricing":{"baseMinor":145000,"materialMinor":12000,"extrasMinor":23000},"accessories":[{"code":"LED-CALIDA","quantity":1}]}}', 180000
   ),
   (
     '61000000-0000-4000-8000-000000000003', '60000000-0000-4000-8000-000000000003',
     '40000000-0000-4000-8000-000000000002', 1, 1400, 760, 600,
     '30000000-0000-4000-8000-000000000001', '31000000-0000-4000-8000-000000000001',
-    '[{"code":"PASACABLE","quantity":1}]', '{"drawers":3}', 'Escritorio Lima',
-    78000, '{"baseMinor":78000,"sizeMinor":14500,"accessoriesMinor":2500}', 95000
+    '[{"id":"32000000-0000-4000-8000-000000000003","code":"PASACABLE","name":"Pasacables","adjustmentMinor":2500,"quantity":1}]', '{"drawers":3}', 'Escritorio Lima',
+    78000, '{"pricing":{"referenceBaseMinor":78000,"sizeAdjustedBaseMinor":92500,"materialMinor":0,"finishMinor":0,"accessoriesMinor":2500,"rulesMinor":0,"unitTotalMinor":95000},"material":{"id":"30000000-0000-4000-8000-000000000001","code":"MEL-18","name":"Melamina 18 mm","adjustmentMinor":0},"finish":{"id":"31000000-0000-4000-8000-000000000001","code":"NATURAL","name":"Natural","adjustmentMinor":0},"appliedRules":[],"legacySeedSnapshot":{"pricing":{"baseMinor":78000,"sizeMinor":14500,"accessoriesMinor":2500},"accessories":[{"code":"PASACABLE","quantity":1}]}}', 95000
   )
 on conflict (id) do nothing;
 

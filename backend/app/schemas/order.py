@@ -100,8 +100,25 @@ class OrderStatusEventOut(BaseModel):
     occurred_at: datetime
 
 
+class OrderItemOut(BaseModel):
+    model_config = _cfg
+
+    id: UUID
+    product_id: UUID | None
+    product_name: str
+    quantity: int
+    width_mm: int
+    height_mm: int
+    depth_mm: int
+    material_name: str | None
+    finish_name: str | None
+    accessory_names: list[str]
+
+
 class OrderDetailOut(OrderOut):
     status_history: list[OrderStatusEventOut]
+    items: list[OrderItemOut]
+    delivery_address: DeliveryAddressSnapshot
 
 
 class OrderDetailResponse(BaseModel):

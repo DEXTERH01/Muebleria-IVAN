@@ -1400,6 +1400,9 @@ export interface components {
             updatedAt: string;
             /** Statushistory */
             statusHistory: components["schemas"]["OrderStatusEventOut"][];
+            /** Items */
+            items: components["schemas"]["OrderItemOut"][];
+            deliveryAddress: components["schemas"]["DeliveryAddressSnapshot"];
         };
         /** OrderDetailResponse */
         OrderDetailResponse: {
@@ -1438,6 +1441,32 @@ export interface components {
              * Format: uuid
              */
             orderId: string;
+        };
+        /** OrderItemOut */
+        OrderItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Productid */
+            productId: string | null;
+            /** Productname */
+            productName: string;
+            /** Quantity */
+            quantity: number;
+            /** Widthmm */
+            widthMm: number;
+            /** Heightmm */
+            heightMm: number;
+            /** Depthmm */
+            depthMm: number;
+            /** Materialname */
+            materialName: string | null;
+            /** Finishname */
+            finishName: string | null;
+            /** Accessorynames */
+            accessoryNames: string[];
         };
         /** OrderListResponse */
         OrderListResponse: {

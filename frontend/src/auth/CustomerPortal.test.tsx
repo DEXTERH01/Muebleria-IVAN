@@ -31,6 +31,8 @@ const order: ApiOrder = {
 };
 const orderDetail: ApiOrderDetail = {
   ...order,
+  items: [],
+  deliveryAddress: { address: 'Av. Prueba 123', district: 'Miraflores' },
   statusHistory: [
     {
       previousStatus: 'confirmed',

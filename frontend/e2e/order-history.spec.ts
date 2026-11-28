@@ -34,7 +34,13 @@ test('el operador consulta etapas y pagos paginados desde el pedido y el control
   await page.route(`http://127.0.0.1:8000/api/v1/orders/${orderId}`, (route) => {
     if (historyUnavailable) return route.fulfill({ status: 503, json: { detail: 'Historial temporalmente no disponible' } });
     const states = ['confirmed', 'materials_pending', 'cutting', 'assembly', 'finishing'];
-    return route.fulfill({ json: { data: { ...order, statusHistory: states.map((state, index) => ({
+    return route.fulfill({ json: { data: { ...order,
+      deliveryAddress: { address: 'Av. Prueba 123', district: 'Miraflores' },
+      items: [{ id: 'item-a', productId: null, productName: 'Mesa aprobada', quantity: 2,
+        widthMm: 1205, heightMm: 800, depthMm: 450,
+        materialName: 'Melamina original', finishName: 'Nogal', accessoryNames: ['LED'],
+      }],
+      statusHistory: states.map((state, index) => ({
       previousStatus: states[index - 1] ?? null, newStatus: state,
       occurredAt: `2026-11-28T${String(12 + index).padStart(2, '0')}:00:00Z`,
       note: state === 'finishing' ? `Barniz aplicado. ${'SEGUIMIENTO'.repeat(20)}` : null,
@@ -65,6 +71,10 @@ test('el operador consulta etapas y pagos paginados desde el pedido y el control
   historyUnavailable = false;
   await activity.getByRole('button', { name: 'Reintentar historial' }).click();
   await expect(activity.getByText('Barniz aplicado')).toBeVisible();
+  const project = page.getByRole('region', { name: 'Proyecto y entrega' });
+  await expect(project.getByText('Mesa aprobada')).toBeVisible();
+  await expect(project).toContainText('120.5 × 80 × 45 cm');
+  await expect(project).toContainText('Av. Prueba 123');
   await expect(activity.locator('.order-history-list li')).toHaveCount(5);
   await activity.getByRole('button', { name: 'Página siguiente' }).click();
   await expect(activity.getByText('REF-REVERTIDA')).toBeVisible();

@@ -4188,6 +4188,16 @@
             },
             "type": "array",
             "title": "Statushistory"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "deliveryAddress": {
+            "$ref": "#/components/schemas/DeliveryAddressSnapshot"
           }
         },
         "type": "object",
@@ -4204,7 +4214,9 @@
           "version",
           "createdAt",
           "updatedAt",
-          "statusHistory"
+          "statusHistory",
+          "items",
+          "deliveryAddress"
         ],
         "title": "OrderDetailOut"
       },
@@ -4322,6 +4334,90 @@
           "orderId"
         ],
         "title": "OrderInferenceRequest"
+      },
+      "OrderItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "productId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productid"
+          },
+          "productName": {
+            "type": "string",
+            "title": "Productname"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "widthMm": {
+            "type": "integer",
+            "title": "Widthmm"
+          },
+          "heightMm": {
+            "type": "integer",
+            "title": "Heightmm"
+          },
+          "depthMm": {
+            "type": "integer",
+            "title": "Depthmm"
+          },
+          "materialName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materialname"
+          },
+          "finishName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishname"
+          },
+          "accessoryNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accessorynames"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "productId",
+          "productName",
+          "quantity",
+          "widthMm",
+          "heightMm",
+          "depthMm",
+          "materialName",
+          "finishName",
+          "accessoryNames"
+        ],
+        "title": "OrderItemOut"
       },
       "OrderListResponse": {
         "properties": {

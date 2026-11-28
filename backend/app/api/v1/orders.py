@@ -28,6 +28,7 @@ from app.models.quotes import Quote, QuoteItem
 from app.schemas.order import (
     OrderDetailOut,
     OrderDetailResponse,
+    OrderItemOut,
     OrderListResponse,
     OrderOut,
     OrderResponse,
@@ -310,11 +311,39 @@ def get_order(
         .where(OrderStatusEvent.order_id == order_id)
         .order_by(OrderStatusEvent.occurred_at, OrderStatusEvent.id)
     ).all()
+    items = session.scalars(
+        select(OrderItem).where(OrderItem.order_id == order_id)
+        .order_by(OrderItem.created_at, OrderItem.id)
+    ).all()
     details = OrderDetailOut(
         **OrderOut.model_validate(order).model_dump(),
         status_history=[OrderStatusEventOut.model_validate(event) for event in events],
+        delivery_address=order.delivery_address_snapshot,
+        items=[
+            OrderItemOut(
+                id=item.id, product_id=item.product_id,
+                product_name=item.product_name_snapshot, quantity=item.quantity,
+                width_mm=item.width_mm, height_mm=item.height_mm, depth_mm=item.depth_mm,
+                material_name=_snapshot_option_name(item.configuration_snapshot.get("material")),
+                finish_name=_snapshot_option_name(item.configuration_snapshot.get("finish")),
+                accessory_names=[
+                    name for option in item.configuration_snapshot.get("accessories", [])
+                    if (name := _snapshot_option_name(option))
+                ],
+            ) for item in items
+        ],
     )
     return OrderDetailResponse(data=details)
+
+
+def _snapshot_option_name(value: object) -> str | None:
+    # Early seed snapshots stored codes; API conversions store name/code objects.
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        name = value.get("name") or value.get("code")
+        return name if isinstance(name, str) else None
+    return None
 
 
 @router.patch(

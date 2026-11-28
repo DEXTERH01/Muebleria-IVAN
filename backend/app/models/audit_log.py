@@ -42,8 +42,8 @@ class AuditLog(Base):
     entity_id: Mapped[UUID | None] = mapped_column(PgUUID(as_uuid=True), nullable=True)
 
     # JSON snapshots — keep minimal to avoid storing PII
-    old_values: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    new_values: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    old_values: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
+    new_values: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
 
     # Correlates with X-Request-ID response header
     request_id: Mapped[UUID | None] = mapped_column(PgUUID(as_uuid=True), nullable=True)

@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 const databaseUrl = process.env.SUPABASE_TEST_DATABASE_URL;
 const authUrl = process.env.SUPABASE_TEST_URL;
 const publishableKey = process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const pythonExecutable = process.platform === 'win32'
+  ? '..\\backend\\.venv\\Scripts\\python.exe' : '../backend/.venv/bin/python';
 if (!databaseUrl || !authUrl || !publishableKey) {
   throw new Error('Configura SUPABASE_TEST_* con supabase status para la prueba local.');
 }
@@ -18,11 +20,14 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 15_000 },
   reporter: 'list',
-  use: { baseURL: 'http://127.0.0.1:4175', trace: 'off' },
+  use: {
+    baseURL: 'http://127.0.0.1:4175', trace: 'off',
+    actionTimeout: 15_000, navigationTimeout: 30_000,
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: '../backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8015',
+      command: `"${pythonExecutable}" -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8015`,
       url: 'http://127.0.0.1:8015/health',
       reuseExistingServer: false,
       env: {
