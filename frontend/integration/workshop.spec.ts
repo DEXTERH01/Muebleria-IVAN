@@ -79,6 +79,11 @@ test('cotización a instalación con Auth, API y PostgreSQL reales', async ({ br
     const order = (await orderResponse.json()).data;
     await expect(conversion).toHaveCount(0);
     await admin.goto(`http://127.0.0.1:4175/admin/pedido/${order.code}`);
+    const project = admin.getByRole('region', { name: 'Proyecto y entrega' });
+    await expect(project.getByText(quote.items[0].productName, { exact: true })).toBeVisible();
+    await expect(project).toContainText('Av. Prueba Local 123');
+    await expect(project).toContainText(`${quote.items[0].widthMm / 10} × ${quote.items[0].heightMm / 10} × ${quote.items[0].depthMm / 10} cm`);
+    if (captureDir) await project.screenshot({ path: join(captureDir, 'proyecto-local.png') });
 
     const pay = async (type: string) => {
       await admin.getByRole('button', { name: 'Registrar pago', exact: true }).first().click();

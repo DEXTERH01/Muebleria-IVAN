@@ -15,7 +15,7 @@ from app.api.v1.media import (
     get_upload_signature,
     verify_cloudinary_upload_signature,
 )
-from app.api.v1.orders import convert_quote_to_order, update_order_status
+from app.api.v1.orders import convert_quote_to_order, get_order, update_order_status
 from app.api.v1.payments import create_payment, list_payments, void_payment
 from app.core.config import Settings
 from app.core.security import CurrentUser
@@ -413,6 +413,40 @@ def test_create_customer_persists_only_normalized_contact() -> None:
     assert result.data.full_name == "Ana L\u00f3pez"
     assert result.data.email == "ana@example.test"
     assert session.commits == 1
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_order_detail_reads_immutable_project_and_delivery_snapshots(legacy) -> None:
+    order = _order(delivery_address_snapshot={
+        "address": "Av. Original 123", "district": "Miraflores", "reference": "Piso 2",
+    })
+    item = SimpleNamespace(
+        id=uuid4(), product_id=uuid4(), product_name_snapshot="Producto aprobado",
+        quantity=2, width_mm=1205, height_mm=800, depth_mm=450,
+        configuration_snapshot={
+            "material": "MEL-18" if legacy else {"name": "Melamina original"},
+            "finish": None,
+            "accessories": ["LED"] if legacy else [{"name": "Luz original"}],
+        },
+    )
+    session = FakeSession(scalars=[order, [], [item]])
+    detail = get_order(order.id, _staff(), session).data  # type: ignore[arg-type]
+    assert detail.delivery_address.address == "Av. Original 123"
+    assert detail.items[0].product_name == "Producto aprobado"
+    assert detail.items[0].quantity == 2
+    assert detail.items[0].width_mm == 1205
+    assert detail.items[0].material_name == ("MEL-18" if legacy else "Melamina original")
+    assert detail.items[0].accessory_names == (["LED"] if legacy else ["Luz original"])
+    assert detail.items[0].finish_name is None
+    assert session.commits == 0 and not session.added
+
+
+def test_order_detail_checks_ownership_before_loading_project_or_address() -> None:
+    session = FakeSession(scalars=[None, "must not be queried"])
+    with pytest.raises(HTTPException) as error:
+        get_order(uuid4(), _staff("customer"), session)  # type: ignore[arg-type]
+    assert error.value.status_code == 404
+    assert session._scalars == ["must not be queried"]
 
 
 def test_production_status_requires_deposit_before_start() -> None:

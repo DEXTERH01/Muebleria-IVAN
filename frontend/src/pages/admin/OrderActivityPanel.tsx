@@ -5,6 +5,7 @@ import {
 } from '../../api/modules/orders';
 import { Button, Pagination } from '../../components/ui';
 import { date, moneyMinor } from '../../utils/format';
+import { OrderProjectPanel } from './OrderProjectPanel';
 
 const statusLabels: Record<ApiOrderStatus, string> = {
   confirmed: 'Confirmado', materials_pending: 'Materiales pendientes', cutting: 'En corte',
@@ -39,7 +40,8 @@ function StatusHistory({ orderId, refreshKey }: ActivityProps) {
     return () => { active = false; };
   }, [orderId, refreshKey, retry]);
 
-  return (
+  return (<>
+    {!loading && !error && order && <OrderProjectPanel order={order} />}
     <section className="admin-card order-status-history" aria-labelledby="status-history-title">
       <h2 id="status-history-title">Historial del pedido</h2>
       {loading && <p role="status">Cargando historial…</p>}
@@ -63,7 +65,7 @@ function StatusHistory({ orderId, refreshKey }: ActivityProps) {
           </ol>
         )}
       </>}
-    </section>
+    </section></>
   );
 }
 

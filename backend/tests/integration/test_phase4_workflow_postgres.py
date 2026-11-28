@@ -294,6 +294,9 @@ def test_quote_to_installed_order_workflow_with_customer_isolation() -> None:
             assert detail["status"] == "installed"
             assert detail["balanceMinor"] == 0
             assert len(detail["statusHistory"]) == 8
+            assert detail["deliveryAddress"]["district"] == "Miraflores"
+            assert detail["items"][0]["productName"] == product["name"]
+            assert detail["items"][0]["widthMm"] == limits["minWidthMm"]
             assert payments["total"] == 2
     finally:
         engine.dispose()
