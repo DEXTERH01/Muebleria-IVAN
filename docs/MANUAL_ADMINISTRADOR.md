@@ -2,6 +2,8 @@
 
 Esta guía resume las tareas principales del rol **Administrador** en Mueblería Iván. Inicia sesión con tu cuenta autorizada; cada administrador debe usar su propia cuenta. Los operadores tienen acceso a menos secciones.
 
+También puedes abrir la versión rápida desde el botón **Manual**, arriba a la derecha en el panel administrativo.
+
 ## Rutina de trabajo
 
 1. **Resumen** (`/admin`): revisa pedidos activos, próximas entregas, saldos pendientes y movimientos recientes.

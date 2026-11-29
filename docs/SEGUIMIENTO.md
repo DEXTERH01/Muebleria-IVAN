@@ -288,6 +288,8 @@ sintéticos de evaluación, no una importación de una cartera real.
 - Se añadió `docs/MANUAL_ADMINISTRADOR.md` con navegación y tareas de cotizaciones,
   pedidos, pagos, ingresos, equipo, análisis y optimizaciones; también aclara los límites
   de datos de prueba, reversión de movimientos y decisiones consultivas.
+- El botón **Manual** de la cabecera administrativa abre una guía rápida dentro del panel
+  y solo se muestra a cuentas con rol administrador.
 
 ## Bloqueos
 

@@ -108,6 +108,12 @@
 }
 .admin-header h1 { font-size: 26px; color: var(--brown); margin: 0; font-weight: 800; }
 .admin-user { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.admin-manual-button { white-space: nowrap; }
+.admin-manual-content { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.admin-manual-content section + section { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+.admin-manual-content h3 { color: var(--brown); font-size: 14px; margin: 0 0 6px; }
+.admin-manual-content ul { margin: 0; padding-left: 20px; }
+.admin-manual-content li + li { margin-top: 5px; }
 .admin-user > span {
   display: grid;
   place-items: center;
